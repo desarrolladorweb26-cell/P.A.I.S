@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>P.A.I.S. | Proyecto Arroyo Identidad y Solidaridad</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter para legibilidad y Playfair Display para la identidad del logo PAIS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+
+    <!-- Configuración de Tailwind con la paleta institucional de P.A.I.S. -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        pais: {
+                            purple: '#5B21B6',
+                            magenta: '#C026D3',
+                            pink: '#DB2777',
+                            celeste: '#38BDF8',
+                            deep: '#2E1065',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Gradiente principal inspirado en la identidad visual de P.A.I.S. */
+        .bg-pais-hero {
+            background: linear-gradient(135deg, #2e1065 0%, #5b21b6 45%, #a21caf 80%, #0284c7 100%);
+        }
+        .text-pais-gradient {
+            background: linear-gradient(90deg, #5b21b6 0%, #c026d3 60%, #db2777 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        /* Animación sutil para el modal y notificaciones */
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .animate-fade-scale {
+            animation: fadeInScale 0.22s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased overflow-x-hidden selection:bg-fuchsia-200 selection:text-purple-900">
+
+    <!-- ========================================================= -->
+    <!-- BARRA DE NAVEGACIÓN PRINCIPAL (STICKY & RESPONSIVA)       -->
+    <!-- ========================================================= -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20">
+                
+                <!-- Identidad / Logo P.A.I.S. -->
+                <a href="#inicio" class="flex items-center gap-3 group focus:outline-none">
+                    <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white border-2 border-purple-700/20 shadow-sm flex flex-col items-center justify-center p-1 group-hover:scale-105 transition-transform">
+                        <span class="font-serif font-extrabold text-sm sm:text-base leading-none text-pais-gradient tracking-tight">PAIS</span>
+                        <!-- Bandera celeste y blanca estilizada -->
+                        <div class="w-7 h-1.5 mt-0.5 rounded-full overflow-hidden flex flex-col">
+                            <span class="h-1/3 w-full bg-sky-400"></span>
+                            <span class="h-1/3 w-full bg-white"></span>
+                            <span class="h-1/3 w-full bg-sky-400"></span>
+                        </div>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="font-bold text-slate-900 text-base sm:text-lg leading-tight tracking-tight">P.A.I.S.</span>
+                        <span class="text-[11px] sm:text-xs font-medium text-slate-500 leading-tight">Arroyo Seco, Santa Fe</span>
+                    </div>
+                </a>
+
+                <!-- Enlaces de navegación (Escritorio) -->
+                <nav class="hidden md:flex items-center gap-1 lg:gap-2">
+                    <a href="#quienes-somos" class="px-3 py-2 rounded-xl text-sm font-medium text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition-colors">Quiénes Somos</a>
+                    <a href="#actividades" class="px-3 py-2 rounded-xl text-sm font-medium text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition-colors">Actividades</a>
+                    <a href="#buzon" class="px-3 py-2 rounded-xl text-sm font-medium text-slate-600 hover:text-purple-700 hover:bg-purple-50 transition-colors">Buzón de Ideas</a>
+                    <a href="#sumate" class="ml-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-purple-700 to-fuchsia-600 hover:from-purple-800 hover:to-fuchsia-700 shadow-md shadow-purple-700/20 transition-all">
+                        Sumate
+                    </a>
+                </nav>
+
+                <!-- Botón Menú Móvil -->
+                <button id="mobile-menu-btn" type="button" aria-label="Abrir menú" aria-expanded="false"
+                    class="md:hidden p-2.5 rounded-xl text-slate-700 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                    <svg id="icon-menu" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                    <svg id="icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Menú desplegable Móvil -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-slate-100 px-4 pt-2 pb-4 space-y-1 shadow-lg">
+            <a href="#quienes-somos" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-slate-700 hover:bg-purple-50 hover:text-purple-700">Quiénes Somos</a>
+            <a href="#actividades" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-slate-700 hover:bg-purple-50 hover:text-purple-700">Actividades y Talleres</a>
+            <a href="#buzon" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-slate-700 hover:bg-purple-50 hover:text-purple-700">Buzón de Ideas</a>
+            <a href="#sumate" class="mobile-link block px-4 py-3 rounded-xl text-base font-semibold text-center text-white bg-gradient-to-r from-purple-700 to-fuchsia-600 mt-2">Quiero ser parte</a>
+        </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- SECCIÓN HERO / PORTADA PRINCIPAL                          -->
+    <!-- ========================================================= -->
+    <section id="inicio" class="relative bg-pais-hero text-white overflow-hidden">
+        <!-- Formas decorativas de fondo -->
+        <div class="absolute inset-0 pointer-events-none opacity-20">
+            <div class="absolute -top-24 -left-24 w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-sky-400 blur-3xl"></div>
+            <div class="absolute bottom-0 right-0 w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-fuchsia-400 blur-3xl"></div>
+        </div>
+
+        <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 lg:py-28">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                
+                <!-- Columna de texto principal -->
+                <div class="lg:col-span-7 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-xs sm:text-sm font-medium text-sky-100 mb-6">
+                        <span class="w-2 h-2 rounded-full bg-sky-300 animate-pulse"></span>
+                        Arroyo Seco, Santa Fe • Espacio Vecinal Abierto
+                    </div>
+
+                    <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight mb-5">
+                        Proyecto Arroyo <br class="hidden sm:inline">
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-300 via-white to-fuchsia-200">
+                            Identidad y Solidaridad
+                        </span>
+                    </h1>
+
+                    <p class="text-base sm:text-lg lg:text-xl text-purple-100/95 max-w-2xl mx-auto lg:mx-0 leading-relaxed mb-8">
+                        Vecinos y vecinas comprometidos con Arroyo Seco, abiertos a quienes quieran aportar ideas, tiempo o ganas. ¡Bienvenidos!
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 sm:gap-4">
+                        <a href="#sumate" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-white text-purple-900 font-bold text-base shadow-xl shadow-purple-950/30 hover:bg-sky-50 hover:-translate-y-0.5 transition-all text-center">
+                            ¿Querés ser parte?
+                        </a>
+                        <a href="#actividades" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/25 text-white font-semibold text-base hover:bg-white/20 transition-all text-center">
+                            Ver actividades
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Tarjeta visual destacada (Emblema P.A.I.S. + acceso directo a Instagram) -->
+                <div class="lg:col-span-5 flex justify-center">
+                    <div class="w-full max-w-sm bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl p-6 sm:p-8 shadow-2xl text-center">
+                        <!-- Emblema circular estilo perfil -->
+                        <div class="w-28 h-28 sm:w-32 sm:h-32 mx-auto rounded-full bg-white shadow-xl flex flex-col items-center justify-center p-3 mb-5 ring-4 ring-white/25">
+                            <span class="font-serif font-extrabold text-3xl sm:text-4xl leading-none text-pais-gradient tracking-tight">PAIS</span>
+                            <div class="w-16 h-2.5 mt-1.5 rounded-full overflow-hidden flex flex-col shadow-inner">
+                                <span class="h-1/3 w-full bg-sky-400"></span>
+                                <span class="h-1/3 w-full bg-white"></span>
+                                <span class="h-1/3 w-full bg-sky-400"></span>
+                            </div>
+                            <span class="text-[7px] font-bold text-slate-600 uppercase tracking-wider mt-1 leading-tight">Proyecto Arroyo<br>Identidad Solidaridad</span>
+                        </div>
+
+                        <h2 class="text-xl font-bold text-white mb-1">@proyectop.a.i.s</h2>
+                        <p class="text-sm text-purple-100/80 mb-5">Seguí nuestras novedades, talleres gratuitos y encuentros vecinales día a día.</p>
+
+                        <a href="https://www.instagram.com/proyectop.a.i.s" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center justify-center gap-2 w-full py-3 px-5 rounded-xl bg-gradient-to-r from-fuchsia-500 to-purple-600 hover:from-fuchsia-400 hover:to-purple-500 text-white font-semibold text-sm shadow-lg transition-all">
+                            <!-- Icono Instagram SVG -->
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                            </svg>
+                            Visitar Instagram
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECCIÓN QUIÉNES SOMOS / PILARES                           -->
+    <!-- ========================================================= -->
+    <section id="quienes-somos" class="py-16 sm:py-24 bg-white">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
+                <span class="inline-block px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-bold uppercase tracking-wider mb-3">Nuestra Esencia</span>
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mb-4">Construyendo comunidad desde Arroyo Seco</h2>
+                <p class="text-slate-600 text-base sm:text-lg">
+                    Creemos en el trabajo colectivo, la escucha activa y los pequeños pasos que generan grandes cambios en nuestros barrios.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+                <!-- Pilar 1: Identidad -->
+                <div class="p-7 rounded-3xl bg-slate-50 border border-slate-100 hover:border-purple-200 hover:shadow-lg hover:shadow-purple-900/5 transition-all">
+                    <div class="w-12 h-12 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center mb-5">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2">Identidad Local</h3>
+                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                        Valoramos nuestra historia, nuestra gente y la cultura de Arroyo Seco, promoviendo espacios de encuentro y pertenencia.
+                    </p>
+                </div>
+
+                <!-- Pilar 2: Solidaridad -->
+                <div class="p-7 rounded-3xl bg-slate-50 border border-slate-100 hover:border-fuchsia-200 hover:shadow-lg hover:shadow-fuchsia-900/5 transition-all">
+                    <div class="w-12 h-12 rounded-2xl bg-fuchsia-100 text-fuchsia-700 flex items-center justify-center mb-5">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2">Solidaridad Activa</h3>
+                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                        Impulsamos talleres gratuitos, acciones solidarias y redes de apoyo pensadas junto a las familias de la ciudad.
+                    </p>
+                </div>
+
+                <!-- Pilar 3: Participación -->
+                <div class="p-7 rounded-3xl bg-slate-50 border border-slate-100 hover:border-sky-200 hover:shadow-lg hover:shadow-sky-900/5 transition-all">
+                    <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center mb-5">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2">Puertas Abiertas</h3>
+                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                        No importa si tenés mucho o poco tiempo: siempre hay lugar para sumar una idea, una mano o las ganas de participar.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECCIÓN ACTIVIDADES Y NOVEDADES (FILTRABLE)               -->
+    <!-- ========================================================= -->
+    <section id="actividades" class="py-16 sm:py-24 bg-slate-50 border-t border-slate-200/70">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+                <div>
+                    <span class="inline-block px-3 py-1 rounded-full bg-fuchsia-100 text-fuchsia-800 text-xs font-bold uppercase tracking-wider mb-3">En Acción</span>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900">Actividades y Novedades</h2>
+                    <p class="text-slate-600 mt-2">Basado en nuestras iniciativas y encuentros recientes en Arroyo Seco.</p>
+                </div>
+
+                <!-- Filtros interactivos -->
+                <div id="activity-filters" class="flex flex-wrap gap-2">
+                    <button data-filter="todos" class="filter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-purple-700 text-white shadow-sm transition-all">Todas</button>
+                    <button data-filter="talleres" class="filter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-purple-50 transition-all">Talleres</button>
+                    <button data-filter="encuentros" class="filter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-purple-50 transition-all">Encuentros</button>
+                    <button data-filter="participacion" class="filter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-purple-50 transition-all">Participación</button>
+                </div>
+            </div>
+
+            <!-- Grilla dinámica de actividades (renderizada por JS) -->
+            <div id="activities-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Las tarjetas se inyectan dinámicamente desde JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECCIÓN BUZÓN DE IDEAS INTERACTIVO                        -->
+    <!-- ========================================================= -->
+    <section id="buzon" class="py-16 sm:py-24 bg-white border-t border-slate-200/70">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+                
+                <!-- Formulario del Buzón -->
+                <div class="lg:col-span-5 bg-gradient-to-br from-purple-50 via-white to-sky-50 border border-purple-100 rounded-3xl p-6 sm:p-8 shadow-sm">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold uppercase tracking-wider mb-4">
+                        Buzón Vecinal Digital
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-3">Dejá tu idea para Arroyo Seco</h2>
+                    <p class="text-slate-600 text-sm sm:text-base mb-6">
+                        Así como salimos con nuestra urna a escuchar a los vecinos, podés dejar tu propuesta acá para debatirla en las próximas reuniones.
+                    </p>
+
+                    <form id="idea-form" class="space-y-4">
+                        <div>
+                            <label for="idea-author" class="block text-sm font-semibold text-slate-700 mb-1">Tu nombre (o "Vecino/a")</label>
+                            <input type="text" id="idea-author" required placeholder="Ej: María de Barrio Centro"
+                                class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none text-sm">
+                        </div>
+
+                        <div>
+                            <label for="idea-category" class="block text-sm font-semibold text-slate-700 mb-1">Tema</label>
+                            <select id="idea-category"
+                                class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none text-sm">
+                                <option value="Talleres y Cultura">Talleres y Cultura</option>
+                                <option value="Solidaridad">Solidaridad</option>
+                                <option value="Barrios y Espacios">Barrios y Espacios Públicos</option>
+                                <option value="Juventud y Deporte">Juventud y Deporte</option>
+                                <option value="Otra Propuesta">Otra Propuesta</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="idea-text" class="block text-sm font-semibold text-slate-700 mb-1">Tu idea o propuesta</label>
+                            <textarea id="idea-text" rows="3" required placeholder="Contanos qué taller, charla o acción te gustaría impulsar..."
+                                class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none text-sm resize-none"></textarea>
+                        </div>
+
+                        <button type="submit"
+                            class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-purple-700 to-fuchsia-600 hover:from-purple-800 hover:to-fuchsia-700 text-white font-bold text-sm shadow-md shadow-purple-700/20 transition-all">
+                            Publicar en el Muro de Ideas
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Muro de Ideas Vecinales -->
+                <div class="lg:col-span-7">
+                    <div class="flex items-center justify-between mb-5">
+                        <h3 class="text-xl font-bold text-slate-900">Muro de Ideas Recientes</h3>
+                        <span id="ideas-count" class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold">0 ideas</span>
+                    </div>
+
+                    <div id="ideas-list" class="space-y-4">
+                        <!-- Las ideas se renderizan aquí dinámicamente -->
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECCIÓN SUMATE / CONTACTO                                 -->
+    <!-- ========================================================= -->
+    <section id="sumate" class="py-16 sm:py-24 bg-slate-900 text-white relative overflow-hidden">
+        <div class="absolute inset-0 pointer-events-none opacity-20">
+            <div class="absolute top-0 right-0 w-80 h-80 rounded-full bg-fuchsia-600 blur-3xl"></div>
+            <div class="absolute bottom-0 left-0 w-80 h-80 rounded-full bg-sky-500 blur-3xl"></div>
+        </div>
+
+        <div class="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-10">
+                <span class="inline-block px-3 py-1 rounded-full bg-white/10 text-sky-300 text-xs font-bold uppercase tracking-wider mb-3">Convocatoria Abierta</span>
+                <h2 class="text-3xl sm:text-4xl font-extrabold mb-3">¿Querés ser parte de P.A.I.S.?</h2>
+                <p class="text-slate-300 text-base sm:text-lg max-w-2xl mx-auto">
+                    Completá tus datos para sumarte al equipo, participar en los próximos talleres o coordinar una charla.
+                </p>
+            </div>
+
+            <div class="bg-white/10 backdrop-blur-lg border border-white/15 rounded-3xl p-6 sm:p-10 shadow-2xl">
+                <form id="join-form" class="space-y-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div>
+                            <label for="join-name" class="block text-sm font-medium text-slate-200 mb-1.5">Nombre y Apellido</label>
+                            <input type="text" id="join-name" required placeholder="Tu nombre completo"
+                                class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-400 focus:ring-2 focus:ring-sky-400 focus:border-transparent outline-none text-sm">
+                        </div>
+                        <div>
+                            <label for="join-contact" class="block text-sm font-medium text-slate-200 mb-1.5">WhatsApp o Instagram</label>
+                            <input type="text" id="join-contact" required placeholder="Ej: 3402-... o @tuusuario"
+                                class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-400 focus:ring-2 focus:ring-sky-400 focus:border-transparent outline-none text-sm">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-200 mb-2">¿Cómo te gustaría participar?</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/15 cursor-pointer hover:bg-white/10 transition-colors">
+                                <input type="checkbox" name="interest" value="Aportar ideas y propuestas" class="w-4 h-4 accent-fuchsia-500 rounded">
+                                <span class="text-sm text-slate-200">Aportar ideas y propuestas</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/15 cursor-pointer hover:bg-white/10 transition-colors">
+                                <input type="checkbox" name="interest" value="Sumarme a reuniones y voluntariado" class="w-4 h-4 accent-fuchsia-500 rounded">
+                                <span class="text-sm text-slate-200">Reuniones y voluntariado</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/15 cursor-pointer hover:bg-white/10 transition-colors">
+                                <input type="checkbox" name="interest" value="Participar o dictar talleres" class="w-4 h-4 accent-fuchsia-500 rounded">
+                                <span class="text-sm text-slate-200">Participar o dictar talleres</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/15 cursor-pointer hover:bg-white/10 transition-colors">
+                                <input type="checkbox" name="interest" value="Colaborar en acciones solidarias" class="w-4 h-4 accent-fuchsia-500 rounded">
+                                <span class="text-sm text-slate-200">Acciones solidarias</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="join-message" class="block text-sm font-medium text-slate-200 mb-1.5">Mensaje (opcional)</label>
+                        <textarea id="join-message" rows="3" placeholder="Contanos un poco sobre vos o tu disponibilidad..."
+                            class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-400 focus:ring-2 focus:ring-sky-400 focus:border-transparent outline-none text-sm resize-none"></textarea>
+                    </div>
+
+                    <button type="submit"
+                        class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-sky-400 via-purple-500 to-fuchsia-500 hover:opacity-95 text-white font-bold text-base shadow-xl transition-all">
+                        Preparar mi mensaje para P.A.I.S.
+                    </button>
+                </form>
+
+                <!-- Panel de confirmación sin alert() con opción de copiar mensaje para Instagram -->
+                <div id="join-success" class="hidden mt-6 p-5 rounded-2xl bg-emerald-500/15 border border-emerald-400/30 animate-fade-scale">
+                    <div class="flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 mt-0.5">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-bold text-emerald-300 text-base mb-1">¡Gracias por querer sumarte!</h4>
+                            <p class="text-sm text-slate-200 mb-3">Generamos tu mensaje listo para copiar y enviarnos por mensaje directo en Instagram:</p>
+                            <pre id="generated-dm" class="p-3 rounded-xl bg-slate-950/60 text-xs sm:text-sm text-slate-200 whitespace-pre-wrap font-sans border border-white/10 mb-4"></pre>
+                            <div class="flex flex-col sm:flex-row gap-3">
+                                <button id="copy-dm-btn" type="button" class="px-4 py-2.5 rounded-xl bg-white text-slate-900 font-semibold text-sm hover:bg-slate-100 transition-colors">
+                                    Copiar mensaje
+                                </button>
+                                <a href="https://www.instagram.com/proyectop.a.i.s" target="_blank" rel="noopener noreferrer"
+                                   class="px-4 py-2.5 rounded-xl bg-fuchsia-600 text-white font-semibold text-sm text-center hover:bg-fuchsia-500 transition-colors">
+                                    Abrir Instagram @proyectop.a.i.s
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PIE DE PÁGINA (FOOTER)                                    -->
+    <!-- ========================================================= -->
+    <footer class="bg-slate-950 text-slate-400 py-10 border-t border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+            <div>
+                <p class="font-bold text-white text-base">P.A.I.S. — Proyecto Arroyo Identidad y Solidaridad</p>
+                <p class="text-xs sm:text-sm mt-1">Arroyo Seco, Provincia de Santa Fe, Argentina.</p>
+            </div>
+            <div class="flex items-center gap-4 text-sm">
+                <a href="https://www.instagram.com/proyectop.a.i.s" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Instagram</a>
+                <span class="text-slate-700">•</span>
+                <a href="#inicio" class="hover:text-white transition-colors">Volver arriba</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- MODAL DE DETALLE DE ACTIVIDAD                             -->
+    <!-- ========================================================= -->
+    <div id="activity-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl animate-fade-scale">
+            <div id="modal-banner" class="h-32 p-6 flex flex-col justify-between text-white relative">
+                <button id="modal-close-btn" type="button" aria-label="Cerrar"
+                    class="self-end p-2 rounded-full bg-black/20 hover:bg-black/40 text-white transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+                <span id="modal-tag" class="inline-block w-fit px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs font-bold uppercase tracking-wider"></span>
+            </div>
+            <div class="p-6 sm:p-8">
+                <h3 id="modal-title" class="text-2xl font-extrabold text-slate-900 mb-2"></h3>
+                <p id="modal-meta" class="text-xs font-semibold text-purple-700 uppercase tracking-wide mb-4"></p>
+                <p id="modal-desc" class="text-slate-600 text-sm sm:text-base leading-relaxed mb-6"></p>
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <a href="https://www.instagram.com/proyectop.a.i.s" target="_blank" rel="noopener noreferrer"
+                       class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-purple-700 to-fuchsia-600 text-white font-semibold text-sm text-center hover:opacity-95 transition-opacity">
+                        Ver en Instagram
+                    </a>
+                    <button id="modal-join-btn" type="button"
+                       class="flex-1 py-3 px-4 rounded-xl bg-slate-100 text-slate-800 font-semibold text-sm hover:bg-slate-200 transition-colors">
+                        Quiero participar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast de notificaciones (reemplaza alert()) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-5 py-3 rounded-2xl bg-slate-900 text-white text-sm font-medium shadow-xl border border-slate-700 animate-fade-scale"></div>
+
+    <!-- ========================================================= -->
+    <!-- LÓGICA INTERACTIVA (JAVASCRIPT)                           -->
+    <!-- ========================================================= -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // ---------------------------------------------------------
+            // 1. DATOS DE ACTIVIDADES (Basados en las publicaciones de IG)
+            // ---------------------------------------------------------
+            const activities = [
+                {
+                    id: 1,
+                    category: 'talleres',
+                    tag: 'Taller Gratuito',
+                    title: 'Taller de Navidad de Porcelana Fría',
+                    meta: 'Avanzando Despacito • Martes 1 de Diciembre • 14:00 a 16:00 hs',
+                    shortDesc: 'Encuentro creativo abierto y gratuito para armar piezas navideñas simples en porcelana fría.',
+                    fullDesc: 'En el marco de nuestro ciclo "Avanzando Despacito", realizamos este Taller de Navidad Gratuito de Porcelana Fría. La idea es compartir una tarde entre vecinos y ayudar a armar piezas simples y decorativas para las fiestas.',
+                    gradient: 'from-rose-600 to-amber-500',
+                    icon: '🎄'
+                },
+                {
+                    id: 2,
+                    category: 'participacion',
+                    tag: 'Convocatoria',
+                    title: '¿Querés ser parte de P.A.I.S.?',
+                    meta: 'Abierto todo el año • Arroyo Seco',
+                    shortDesc: 'Invitamos a vecinos y vecinas a sumarse con ideas, tiempo o ganas de colaborar por la ciudad.',
+                    fullDesc: 'P.A.I.S. (Proyecto Arroyo Identidad y Solidaridad) es un espacio horizontal y abierto. Si tenés ganas de impulsar actividades culturales, solidarias o propuestas vecinales en Arroyo Seco, ¡te estamos esperando!',
+                    gradient: 'from-purple-700 to-fuchsia-600',
+                    icon: '🤝'
+                },
+                {
+                    id: 3,
+                    category: 'encuentros',
+                    tag: 'Encuentro Vecinal',
+                    title: 'Mesas de Trabajo y Planificación',
+                    meta: 'Reuniones periódicas • Espacio Comunitario',
+                    shortDesc: 'Nos juntamos mate de por medio para organizar nuevas actividades y escuchar inquietudes de los barrios.',
+                    fullDesc: 'Cada reunión es un espacio de diálogo abierto donde planificamos los próximos talleres, evaluamos necesidades solidarias y construimos agenda en conjunto entre todos los integrantes.',
+                    gradient: 'from-indigo-600 to-sky-500',
+                    icon: '🧉'
+                },
+                {
+                    id: 4,
+                    category: 'participacion',
+                    tag: 'Escucha Activa',
+                    title: 'Buzón de Ideas en el Barrio',
+                    meta: 'Participación Ciudadana • En plazas y espacios públicos',
+                    shortDesc: 'Llevamos nuestra urna vecinal para que grandes y chicos acerquen sus propuestas e ideas.',
+                    fullDesc: 'Creemos que las mejores ideas nacen escuchando a la gente. Con nuestra urna móvil y materiales para dibujar y escribir, recolectamos propuestas concretas de los vecinos de Arroyo Seco.',
+                    gradient: 'from-sky-500 to-teal-500',
+                    icon: '🗳️'
+                },
+                {
+                    id: 5,
+                    category: 'encuentros',
+                    tag: 'Charlas Abiertas',
+                    title: 'Capacitaciones y Charlas Comunitarias',
+                    meta: 'Salón de Encuentros • Entrada Libre',
+                    shortDesc: 'Espacios de formación e intercambio abiertos a toda la comunidad arroyense.',
+                    fullDesc: 'Organizamos charlas temáticas y jornadas de capacitación en salones comunitarios para brindar herramientas útiles y fomentar el debate constructivo entre vecinos.',
+                    gradient: 'from-violet-600 to-purple-500',
+                    icon: '🎤'
+                },
+                {
+                    id: 6,
+                    category: 'talleres',
+                    tag: 'Solidaridad',
+                    title: 'Acciones y Campañas Solidarias',
+                    meta: 'Red Solidaria • Arroyo Seco',
+                    shortDesc: 'Acompañamiento comunitario, campañas de concientización y apoyo mutuo entre vecinos.',
+                    fullDesc: 'Trabajamos codo a codo con distintas iniciativas locales, difundiendo campañas de concientización y organizando acciones solidarias que fortalecen el entramado social de nuestra ciudad.',
+                    gradient: 'from-fuchsia-600 to-pink-500',
+                    icon: '💙'
+                }
+            ];
+
+            // ---------------------------------------------------------
+            // 2. MENÚ MÓVIL
+            // ---------------------------------------------------------
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const iconMenu = document.getElementById('icon-menu');
+            const iconClose = document.getElementById('icon-close');
+
+            function toggleMobileMenu() {
+                const isHidden = mobileMenu.classList.toggle('hidden');
+                mobileMenuBtn.setAttribute('aria-expanded', String(!isHidden));
+                iconMenu.classList.toggle('hidden', !isHidden);
+                iconClose.classList.toggle('hidden', isHidden);
+            }
+
+            mobileMenuBtn.addEventListener('click', toggleMobileMenu);
+            document.querySelectorAll('.mobile-link').forEach(link => {
+                link.addEventListener('click', () => {
+                    if (!mobileMenu.classList.contains('hidden')) toggleMobileMenu();
+                });
+            });
+
+            // ---------------------------------------------------------
+            // 3. RENDERIZADO Y FILTRADO DE ACTIVIDADES
+            // ---------------------------------------------------------
+            const activitiesGrid = document.getElementById('activities-grid');
+            const filterBtns = document.querySelectorAll('.filter-btn');
+
+            function renderActivities(filter = 'todos') {
+                activitiesGrid.innerHTML = '';
+                const filtered = filter === 'todos'
+                    ? activities
+                    : activities.filter(item => item.category === filter);
+
+                filtered.forEach(item => {
+                    const card = document.createElement('article');
+                    card.className = 'group bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all flex flex-col cursor-pointer';
+                    card.innerHTML = `
+                        <div class="h-36 bg-gradient-to-br ${item.gradient} p-5 flex flex-col justify-between text-white relative overflow-hidden">
+                            <div class="flex items-center justify-between">
+                                <span class="px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs font-bold uppercase tracking-wider">${item.tag}</span>
+                                <span class="text-2xl" aria-hidden="true">${item.icon}</span>
+                            </div>
+                            <p class="text-xs font-medium text-white/90 truncate">${item.meta}</p>
+                        </div>
+                        <div class="p-6 flex-1 flex flex-col justify-between">
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-900 group-hover:text-purple-700 transition-colors mb-2">${item.title}</h3>
+                                <p class="text-slate-600 text-sm leading-relaxed mb-4">${item.shortDesc}</p>
+                            </div>
+                            <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-sm font-semibold text-purple-700">
+                                <span>Ver más detalles</span>
+                                <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    `;
+                    card.addEventListener('click', () => openActivityModal(item));
+                    activitiesGrid.appendChild(card);
+                });
+            }
+
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    filterBtns.forEach(b => {
+                        b.className = 'filter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-purple-50 transition-all';
+                    });
+                    btn.className = 'filter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-purple-700 text-white shadow-sm transition-all';
+                    renderActivities(btn.dataset.filter);
+                });
+            });
+
+            renderActivities('todos');
+
+            // ---------------------------------------------------------
+            // 4. MODAL DE DETALLE DE ACTIVIDAD
+            // ---------------------------------------------------------
+            const modal = document.getElementById('activity-modal');
+            const modalBanner = document.getElementById('modal-banner');
+            const modalTag = document.getElementById('modal-tag');
+            const modalTitle = document.getElementById('modal-title');
+            const modalMeta = document.getElementById('modal-meta');
+            const modalDesc = document.getElementById('modal-desc');
+            const modalCloseBtn = document.getElementById('modal-close-btn');
+            const modalJoinBtn = document.getElementById('modal-join-btn');
+
+            function openActivityModal(item) {
+                modalBanner.className = `h-32 p-6 flex flex-col justify-between text-white relative bg-gradient-to-br ${item.gradient}`;
+                modalTag.textContent = item.tag;
+                modalTitle.textContent = item.title;
+                modalMeta.textContent = item.meta;
+                modalDesc.textContent = item.fullDesc;
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                document.body.classList.add('overflow-hidden');
+            }
+
+            function closeActivityModal() {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                document.body.classList.remove('overflow-hidden');
+            }
+
+            modalCloseBtn.addEventListener('click', closeActivityModal);
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) closeActivityModal();
+            });
+            modalJoinBtn.addEventListener('click', () => {
+                closeActivityModal();
+                document.getElementById('sumate').scrollIntoView({ behavior: 'smooth' });
+            });
+
+            // ---------------------------------------------------------
+            // 5. BUZÓN DE IDEAS INTERACTIVO (Con persistencia local)
+            // ---------------------------------------------------------
+            const STORAGE_KEY = 'pais_arroyo_ideas_v1';
+            const defaultIdeas = [
+                {
+                    id: 101,
+                    author: 'Vecinos de Arroyo Seco',
+                    category: 'Talleres y Cultura',
+                    text: 'Sumar más talleres gratuitos de oficios y manualidades en distintos barrios de la ciudad.',
+                    likes: 5,
+                    date: 'Propuesta inicial'
+                },
+                {
+                    id: 102,
+                    author: 'Lucía',
+                    category: 'Solidaridad',
+                    text: 'Organizar una jornada solidaria de intercambio de útiles y libros antes del inicio de clases.',
+                    likes: 3,
+                    date: 'Propuesta inicial'
+                }
+            ];
+
+            let ideas = [];
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                ideas = saved ? JSON.parse(saved) : defaultIdeas;
+            } catch (err) {
+                ideas = defaultIdeas;
+            }
+
+            const ideasList = document.getElementById('ideas-list');
+            const ideasCount = document.getElementById('ideas-count');
+            const ideaForm = document.getElementById('idea-form');
+
+            function saveIdeas() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(ideas));
+                } catch (err) {
+                    // Ignorar si localStorage no está disponible en el entorno
+                }
+            }
+
+            function renderIdeas() {
+                ideasList.innerHTML = '';
+                ideasCount.textContent = `${ideas.length} ${ideas.length === 1 ? 'idea' : 'ideas'}`;
+
+                ideas.forEach(idea => {
+                    const card = document.createElement('div');
+                    card.className = 'p-5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-purple-200 transition-colors';
+                    card.innerHTML = `
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <span class="px-2.5 py-1 rounded-lg bg-purple-100 text-purple-800 text-xs font-bold">${escapeHTML(idea.category)}</span>
+                            <span class="text-xs text-slate-400">${escapeHTML(idea.date)}</span>
+                        </div>
+                        <p class="text-slate-800 text-sm sm:text-base leading-relaxed mb-3">"${escapeHTML(idea.text)}"</p>
+                        <div class="flex items-center justify-between pt-2 border-t border-slate-200/60">
+                            <span class="text-xs font-semibold text-slate-500">— ${escapeHTML(idea.author)}</span>
+                            <button type="button" data-like-id="${idea.id}" class="like-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-600 hover:text-fuchsia-600 hover:border-fuchsia-200 transition-colors">
+                                <span>👍</span> Apoyar (${idea.likes})
+                            </button>
+                        </div>
+                    `;
+                    ideasList.appendChild(card);
+                });
+
+                document.querySelectorAll('.like-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const id = Number(btn.dataset.likeId);
+                        const target = ideas.find(i => i.id === id);
+                        if (target) {
+                            target.likes += 1;
+                            saveIdeas();
+                            renderIdeas();
+                        }
+                    });
+                });
+            }
+
+            ideaForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const author = document.getElementById('idea-author').value.trim();
+                const category = document.getElementById('idea-category').value;
+                const text = document.getElementById('idea-text').value.trim();
+
+                if (!author || !text) return;
+
+                ideas.unshift({
+                    id: Date.now(),
+                    author,
+                    category,
+                    text,
+                    likes: 1,
+                    date: 'Recién publicada'
+                });
+
+                saveIdeas();
+                renderIdeas();
+                ideaForm.reset();
+                showToast('¡Tu idea se sumó al muro vecinal!');
+            });
+
+            renderIdeas();
+
+            // ---------------------------------------------------------
+            // 6. FORMULARIO "SUMATE" Y COPIADO AL PORTAPAPELES
+            // ---------------------------------------------------------
+            const joinForm = document.getElementById('join-form');
+            const joinSuccess = document.getElementById('join-success');
+            const generatedDm = document.getElementById('generated-dm');
+            const copyDmBtn = document.getElementById('copy-dm-btn');
+
+            joinForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('join-name').value.trim();
+                const contact = document.getElementById('join-contact').value.trim();
+                const message = document.getElementById('join-message').value.trim();
+                const selectedInterests = Array.from(document.querySelectorAll('input[name="interest"]:checked'))
+                    .map(cb => cb.value);
+
+                const interestsText = selectedInterests.length > 0
+                    ? selectedInterests.join(', ')
+                    : 'Conocer más sobre el proyecto';
+
+                const dmText = `¡Hola P.A.I.S.! Soy ${name} de Arroyo Seco.\nMe gustaría sumarme en: ${interestsText}.\nMi contacto: ${contact}${message ? `\nMensaje: ${message}` : ''}`;
+
+                generatedDm.textContent = dmText;
+                joinSuccess.classList.remove('hidden');
+                joinSuccess.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                showToast('¡Mensaje listo para enviar por Instagram!');
+            });
+
+            // Copia compatible con iFrames usando document.execCommand('copy')
+            copyDmBtn.addEventListener('click', () => {
+                const textToCopy = generatedDm.textContent;
+                const tempTextarea = document.createElement('textarea');
+                tempTextarea.value = textToCopy;
+                tempTextarea.style.position = 'fixed';
+                tempTextarea.style.opacity = '0';
+                document.body.appendChild(tempTextarea);
+                tempTextarea.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('Mensaje copiado al portapapeles');
+                } catch (err) {
+                    showToast('No se pudo copiar automáticamente, seleccionalo manualmente');
+                }
+                document.body.removeChild(tempTextarea);
+            });
+
+            // ---------------------------------------------------------
+            // 7. UTILIDADES (Toast y Escape HTML)
+            // ---------------------------------------------------------
+            let toastTimer;
+            function showToast(msg) {
+                const toast = document.getElementById('toast');
+                toast.textContent = msg;
+                toast.classList.remove('hidden');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toast.classList.add('hidden');
+                }, 3200);
+            }
+
+            function escapeHTML(str) {
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#039;');
+            }
+        });
+    </script>
+</body>
+</html>
