@@ -67,18 +67,21 @@
                 
                 <!-- Identidad / Logo P.A.I.S. -->
                 <a href="#inicio" class="flex items-center gap-3 group focus:outline-none">
-                    <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white border-2 border-purple-700/20 shadow-sm flex flex-col items-center justify-center p-1 group-hover:scale-105 transition-transform">
-                        <span class="font-serif font-extrabold text-sm sm:text-base leading-none text-pais-gradient tracking-tight">PAIS</span>
-                        <!-- Bandera celeste y blanca estilizada -->
-                        <div class="w-7 h-1.5 mt-0.5 rounded-full overflow-hidden flex flex-col">
-                            <span class="h-1/3 w-full bg-sky-400"></span>
-                            <span class="h-1/3 w-full bg-white"></span>
-                            <span class="h-1/3 w-full bg-sky-400"></span>
+                    <div id="nav-logo-box" class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white border-2 border-purple-700/20 shadow-sm flex flex-col items-center justify-center p-1 overflow-hidden group-hover:scale-105 transition-transform">
+                        <img id="nav-logo-img" src="" alt="Logo P.A.I.S." class="hidden w-full h-full object-cover rounded-full">
+                        <div id="nav-logo-default" class="flex flex-col items-center justify-center">
+                            <span class="font-serif font-extrabold text-sm sm:text-base leading-none text-pais-gradient tracking-tight">PAIS</span>
+                            <!-- Bandera celeste y blanca estilizada -->
+                            <div class="w-7 h-1.5 mt-0.5 rounded-full overflow-hidden flex flex-col">
+                                <span class="h-1/3 w-full bg-sky-400"></span>
+                                <span class="h-1/3 w-full bg-white"></span>
+                                <span class="h-1/3 w-full bg-sky-400"></span>
+                            </div>
                         </div>
                     </div>
                     <div class="flex flex-col">
-                        <span class="font-bold text-slate-900 text-base sm:text-lg leading-tight tracking-tight">P.A.I.S.</span>
-                        <span class="text-[11px] sm:text-xs font-medium text-slate-500 leading-tight">Arroyo Seco, Santa Fe</span>
+                        <span id="nav-brand-title" class="font-bold text-slate-900 text-base sm:text-lg leading-tight tracking-tight">P.A.I.S.</span>
+                        <span id="nav-brand-sub" class="text-[11px] sm:text-xs font-medium text-slate-500 leading-tight">Arroyo Seco, Santa Fe</span>
                     </div>
                 </a>
 
@@ -118,6 +121,11 @@
     <!-- SECCIÓN HERO / PORTADA PRINCIPAL                          -->
     <!-- ========================================================= -->
     <section id="inicio" class="relative bg-pais-hero text-white overflow-hidden">
+        <!-- Imagen de fondo personalizada (subida desde cPanel) -->
+        <div id="hero-bg-image-layer" class="hidden absolute inset-0 bg-cover bg-center pointer-events-none">
+            <div class="absolute inset-0 bg-slate-950/65 backdrop-blur-[1px]"></div>
+        </div>
+
         <!-- Formas decorativas de fondo -->
         <div class="absolute inset-0 pointer-events-none opacity-20">
             <div class="absolute -top-24 -left-24 w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-sky-400 blur-3xl"></div>
@@ -131,25 +139,25 @@
                 <div class="lg:col-span-7 text-center lg:text-left">
                     <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-xs sm:text-sm font-medium text-sky-100 mb-6">
                         <span class="w-2 h-2 rounded-full bg-sky-300 animate-pulse"></span>
-                        Arroyo Seco, Santa Fe • Espacio Vecinal Abierto
+                        <span id="hero-badge-text">Arroyo Seco, Santa Fe • Espacio Vecinal Abierto</span>
                     </div>
 
                     <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight mb-5">
-                        Proyecto Arroyo <br class="hidden sm:inline">
-                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-300 via-white to-fuchsia-200">
+                        <span id="hero-title-main">Proyecto Arroyo</span> <br class="hidden sm:inline">
+                        <span id="hero-title-highlight" class="text-transparent bg-clip-text bg-gradient-to-r from-sky-300 via-white to-fuchsia-200">
                             Identidad y Solidaridad
                         </span>
                     </h1>
 
-                    <p class="text-base sm:text-lg lg:text-xl text-purple-100/95 max-w-2xl mx-auto lg:mx-0 leading-relaxed mb-8">
+                    <p id="hero-description" class="text-base sm:text-lg lg:text-xl text-purple-100/95 max-w-2xl mx-auto lg:mx-0 leading-relaxed mb-8">
                         Vecinos y vecinas comprometidos con Arroyo Seco, abiertos a quienes quieran aportar ideas, tiempo o ganas. ¡Bienvenidos!
                     </p>
 
                     <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 sm:gap-4">
-                        <a href="#sumate" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-white text-purple-900 font-bold text-base shadow-xl shadow-purple-950/30 hover:bg-sky-50 hover:-translate-y-0.5 transition-all text-center">
+                        <a href="#sumate" id="hero-cta-primary" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-white text-purple-900 font-bold text-base shadow-xl shadow-purple-950/30 hover:bg-sky-50 hover:-translate-y-0.5 transition-all text-center">
                             ¿Querés ser parte?
                         </a>
-                        <a href="#actividades" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/25 text-white font-semibold text-base hover:bg-white/20 transition-all text-center">
+                        <a href="#actividades" id="hero-cta-secondary" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/25 text-white font-semibold text-base hover:bg-white/20 transition-all text-center">
                             Ver actividades
                         </a>
                     </div>
@@ -159,20 +167,23 @@
                 <div class="lg:col-span-5 flex justify-center">
                     <div class="w-full max-w-sm bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl p-6 sm:p-8 shadow-2xl text-center">
                         <!-- Emblema circular estilo perfil -->
-                        <div class="w-28 h-28 sm:w-32 sm:h-32 mx-auto rounded-full bg-white shadow-xl flex flex-col items-center justify-center p-3 mb-5 ring-4 ring-white/25">
-                            <span class="font-serif font-extrabold text-3xl sm:text-4xl leading-none text-pais-gradient tracking-tight">PAIS</span>
-                            <div class="w-16 h-2.5 mt-1.5 rounded-full overflow-hidden flex flex-col shadow-inner">
-                                <span class="h-1/3 w-full bg-sky-400"></span>
-                                <span class="h-1/3 w-full bg-white"></span>
-                                <span class="h-1/3 w-full bg-sky-400"></span>
+                        <div class="w-28 h-28 sm:w-32 sm:h-32 mx-auto rounded-full bg-white shadow-xl flex flex-col items-center justify-center p-2 mb-5 ring-4 ring-white/25 overflow-hidden">
+                            <img id="hero-logo-img" src="" alt="Logo P.A.I.S." class="hidden w-full h-full object-cover rounded-full">
+                            <div id="hero-logo-default" class="flex flex-col items-center justify-center p-1">
+                                <span class="font-serif font-extrabold text-3xl sm:text-4xl leading-none text-pais-gradient tracking-tight">PAIS</span>
+                                <div class="w-16 h-2.5 mt-1.5 rounded-full overflow-hidden flex flex-col shadow-inner">
+                                    <span class="h-1/3 w-full bg-sky-400"></span>
+                                    <span class="h-1/3 w-full bg-white"></span>
+                                    <span class="h-1/3 w-full bg-sky-400"></span>
+                                </div>
+                                <span class="text-[7px] font-bold text-slate-600 uppercase tracking-wider mt-1 leading-tight">Proyecto Arroyo<br>Identidad Solidaridad</span>
                             </div>
-                            <span class="text-[7px] font-bold text-slate-600 uppercase tracking-wider mt-1 leading-tight">Proyecto Arroyo<br>Identidad Solidaridad</span>
                         </div>
 
-                        <h2 class="text-xl font-bold text-white mb-1">@proyectop.a.i.s</h2>
-                        <p class="text-sm text-purple-100/80 mb-5">Seguí nuestras novedades, talleres gratuitos y encuentros vecinales día a día.</p>
+                        <h2 id="hero-ig-handle" class="text-xl font-bold text-white mb-1">@proyectop.a.i.s</h2>
+                        <p id="hero-ig-desc" class="text-sm text-purple-100/80 mb-5">Seguí nuestras novedades, talleres gratuitos y encuentros vecinales día a día.</p>
 
-                        <a href="https://www.instagram.com/proyectop.a.i.s" target="_blank" rel="noopener noreferrer"
+                        <a id="hero-ig-link" href="https://www.instagram.com/proyectop.a.i.s" target="_blank" rel="noopener noreferrer"
                            class="inline-flex items-center justify-center gap-2 w-full py-3 px-5 rounded-xl bg-gradient-to-r from-fuchsia-500 to-purple-600 hover:from-fuchsia-400 hover:to-purple-500 text-white font-semibold text-sm shadow-lg transition-all">
                             <!-- Icono Instagram SVG -->
                             <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -194,8 +205,8 @@
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
                 <span class="inline-block px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-bold uppercase tracking-wider mb-3">Nuestra Esencia</span>
-                <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mb-4">Construyendo comunidad desde Arroyo Seco</h2>
-                <p class="text-slate-600 text-base sm:text-lg">
+                <h2 id="about-title" class="text-3xl sm:text-4xl font-extrabold text-slate-900 mb-4">Construyendo comunidad desde Arroyo Seco</h2>
+                <p id="about-subtitle" class="text-slate-600 text-base sm:text-lg">
                     Creemos en el trabajo colectivo, la escucha activa y los pequeños pasos que generan grandes cambios en nuestros barrios.
                 </p>
             </div>
@@ -209,8 +220,8 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
                         </svg>
                     </div>
-                    <h3 class="text-xl font-bold text-slate-900 mb-2">Identidad Local</h3>
-                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                    <h3 id="pillar-0-title" class="text-xl font-bold text-slate-900 mb-2">Identidad Local</h3>
+                    <p id="pillar-0-desc" class="text-slate-600 text-sm sm:text-base leading-relaxed">
                         Valoramos nuestra historia, nuestra gente y la cultura de Arroyo Seco, promoviendo espacios de encuentro y pertenencia.
                     </p>
                 </div>
@@ -222,8 +233,8 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
                         </svg>
                     </div>
-                    <h3 class="text-xl font-bold text-slate-900 mb-2">Solidaridad Activa</h3>
-                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                    <h3 id="pillar-1-title" class="text-xl font-bold text-slate-900 mb-2">Solidaridad Activa</h3>
+                    <p id="pillar-1-desc" class="text-slate-600 text-sm sm:text-base leading-relaxed">
                         Impulsamos talleres gratuitos, acciones solidarias y redes de apoyo pensadas junto a las familias de la ciudad.
                     </p>
                 </div>
@@ -235,8 +246,8 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path>
                         </svg>
                     </div>
-                    <h3 class="text-xl font-bold text-slate-900 mb-2">Puertas Abiertas</h3>
-                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                    <h3 id="pillar-2-title" class="text-xl font-bold text-slate-900 mb-2">Puertas Abiertas</h3>
+                    <p id="pillar-2-desc" class="text-slate-600 text-sm sm:text-base leading-relaxed">
                         No importa si tenés mucho o poco tiempo: siempre hay lugar para sumar una idea, una mano o las ganas de participar.
                     </p>
                 </div>
@@ -439,37 +450,377 @@
     <footer class="bg-slate-950 text-slate-400 py-10 border-t border-slate-800">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
             <div>
-                <p class="font-bold text-white text-base">P.A.I.S. — Proyecto Arroyo Identidad y Solidaridad</p>
-                <p class="text-xs sm:text-sm mt-1">Arroyo Seco, Provincia de Santa Fe, Argentina.</p>
+                <p id="footer-title" class="font-bold text-white text-base">P.A.I.S. — Proyecto Arroyo Identidad y Solidaridad</p>
+                <p id="footer-subtitle" class="text-xs sm:text-sm mt-1">Arroyo Seco, Provincia de Santa Fe, Argentina.</p>
+                <p id="footer-extra" class="text-xs text-slate-500 mt-1"></p>
             </div>
-            <div class="flex items-center gap-4 text-sm">
-                <a href="https://www.instagram.com/proyectop.a.i.s" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Instagram</a>
+            <div class="flex flex-wrap items-center justify-center gap-4 text-sm">
+                <a id="footer-ig-link" href="https://www.instagram.com/proyectop.a.i.s" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Instagram</a>
+                <a id="footer-wa-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden hover:text-emerald-400 transition-colors">WhatsApp</a>
                 <span class="text-slate-700">•</span>
                 <a href="#inicio" class="hover:text-white transition-colors">Volver arriba</a>
+                <span class="text-slate-700">•</span>
+                <button id="open-cpanel-footer" type="button" class="inline-flex items-center gap-1.5 text-slate-400 hover:text-sky-400 transition-colors font-medium">
+                    <span>⚙️</span> cPanel
+                </button>
             </div>
         </div>
     </footer>
+
+    <!-- Botón flotante discreto para abrir el cPanel desde cualquier sección -->
+    <button id="open-cpanel-fab" type="button" title="Abrir cPanel de Administración"
+        class="fixed bottom-5 left-5 z-40 inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-slate-900/90 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow-xl border border-slate-700 backdrop-blur-md transition-all hover:scale-105">
+        <span class="text-base">⚙️</span>
+        <span>cPanel</span>
+    </button>
+
+    <!-- ========================================================= -->
+    <!-- MODAL DE ACCESO (PIN) AL CPANEL                           -->
+    <!-- ========================================================= -->
+    <div id="cpanel-pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+        <div class="bg-slate-900 text-white border border-slate-700 rounded-3xl max-w-sm w-full p-6 sm:p-7 shadow-2xl animate-fade-scale">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-xl bg-purple-600/30 border border-purple-500/40 flex items-center justify-center">⚙️</span>
+                    <h3 class="text-lg font-extrabold">Acceso a cPanel</h3>
+                </div>
+                <button id="close-pin-modal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">✕</button>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300 mb-4">
+                Ingresá el PIN para editar portada, proyectos, imágenes y pie de página.
+                <span class="block mt-1 text-sky-400 font-semibold">PIN inicial por defecto: 1234</span>
+            </p>
+            <form id="cpanel-pin-form" class="space-y-3">
+                <input type="password" id="cpanel-pin-input" inputmode="numeric" placeholder="Ingresá el PIN (ej: 1234)" required
+                    class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-white text-center text-lg tracking-widest focus:ring-2 focus:ring-sky-400 outline-none">
+                <p id="cpanel-pin-error" class="hidden text-xs text-rose-400 font-semibold text-center">PIN incorrecto. Probá nuevamente.</p>
+                <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-600 hover:opacity-95 text-white font-bold text-sm shadow-lg transition-all">
+                    Entrar al Editor
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- CPANEL DE ADMINISTRACIÓN COMPLETO (MODAL RESPONSIVO)      -->
+    <!-- ========================================================= -->
+    <div id="cpanel-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-4 bg-slate-950/80 backdrop-blur-md">
+        <div class="bg-slate-900 text-slate-100 border border-slate-700 rounded-3xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl animate-fade-scale">
+            
+            <!-- Cabecera del cPanel -->
+            <div class="px-4 sm:px-6 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-3 shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-600 to-fuchsia-600 flex items-center justify-center text-lg shadow">⚙️</div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-extrabold text-white leading-tight">cPanel — Editor P.A.I.S.</h3>
+                        <p class="text-[11px] sm:text-xs text-slate-400">Todos los cambios se aplican en vivo y se guardan automáticamente.</p>
+                    </div>
+                </div>
+                <button id="close-cpanel-btn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-bold transition-colors">
+                    ✕ Cerrar
+                </button>
+            </div>
+
+            <!-- Pestañas de navegación del cPanel -->
+            <div class="px-4 sm:px-6 py-2.5 bg-slate-900/90 border-b border-slate-800 flex items-center gap-2 overflow-x-auto shrink-0">
+                <button type="button" data-cp-tab="portada" class="cp-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-purple-600 text-white whitespace-nowrap transition-colors">🖼️ Portada</button>
+                <button type="button" data-cp-tab="proyectos" class="cp-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap transition-colors">📁 Proyectos e Imágenes</button>
+                <button type="button" data-cp-tab="quienes" class="cp-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap transition-colors">👥 Quiénes Somos</button>
+                <button type="button" data-cp-tab="footer" class="cp-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap transition-colors">⬇️ Pie de Página</button>
+                <button type="button" data-cp-tab="sistema" class="cp-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap transition-colors">🛠️ Buzón y Sistema</button>
+            </div>
+
+            <!-- Contenido scrolleable del cPanel -->
+            <div class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+
+                <!-- TAB 1: PORTADA -->
+                <div id="cp-panel-portada" class="cp-panel space-y-5">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">Nombre corto (Barra superior)</label>
+                            <input type="text" id="cp-nav-title" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white outline-none focus:ring-2 focus:ring-purple-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">Subtítulo / Ciudad (Barra superior)</label>
+                            <input type="text" id="cp-nav-sub" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white outline-none focus:ring-2 focus:ring-purple-500">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">Etiqueta superior de portada</label>
+                        <input type="text" id="cp-hero-badge" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white outline-none focus:ring-2 focus:ring-purple-500">
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">Título principal (Línea 1)</label>
+                            <input type="text" id="cp-hero-title" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white outline-none focus:ring-2 focus:ring-purple-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">Título destacado (Línea 2)</label>
+                            <input type="text" id="cp-hero-highlight" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white outline-none focus:ring-2 focus:ring-purple-500">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">Descripción de portada</label>
+                        <textarea id="cp-hero-desc" rows="2" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white outline-none focus:ring-2 focus:ring-purple-500 resize-none"></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">Texto Botón Principal</label>
+                            <input type="text" id="cp-hero-cta1" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white outline-none focus:ring-2 focus:ring-purple-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">Texto Botón Secundario</label>
+                            <input type="text" id="cp-hero-cta2" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white outline-none focus:ring-2 focus:ring-purple-500">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">Usuario de Instagram</label>
+                            <input type="text" id="cp-ig-handle" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white outline-none focus:ring-2 focus:ring-purple-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">Enlace (URL) de Instagram</label>
+                            <input type="url" id="cp-ig-url" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white outline-none focus:ring-2 focus:ring-purple-500">
+                        </div>
+                    </div>
+
+                    <!-- Subida de imágenes de Portada y Logo -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                        <div class="p-4 rounded-2xl bg-slate-800/70 border border-slate-700 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-sky-300 uppercase">Imagen de Fondo de Portada</span>
+                                <button type="button" id="cp-remove-hero-bg" class="text-xs text-rose-400 hover:underline">Quitar foto</button>
+                            </div>
+                            <input type="file" id="cp-upload-hero-bg" accept="image/*" class="block w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-purple-600 file:text-white hover:file:bg-purple-500 cursor-pointer">
+                            <img id="cp-preview-hero-bg" src="" alt="Vista previa portada" class="hidden w-full h-24 object-cover rounded-xl border border-slate-600">
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-slate-800/70 border border-slate-700 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-fuchsia-300 uppercase">Logo / Foto de Perfil</span>
+                                <button type="button" id="cp-remove-logo" class="text-xs text-rose-400 hover:underline">Usar emblema P.A.I.S.</button>
+                            </div>
+                            <input type="file" id="cp-upload-logo" accept="image/*" class="block w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-fuchsia-600 file:text-white hover:file:bg-fuchsia-500 cursor-pointer">
+                            <img id="cp-preview-logo" src="" alt="Vista previa logo" class="hidden w-16 h-16 object-cover rounded-full border-2 border-slate-500">
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end pt-2">
+                        <button type="button" id="cp-save-portada" class="px-6 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-600 hover:opacity-95 text-white font-bold text-sm shadow-lg">
+                            💾 Guardar Portada
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TAB 2: PROYECTOS / ACTIVIDADES E IMÁGENES -->
+                <div id="cp-panel-proyectos" class="cp-panel hidden space-y-5">
+                    <!-- Formulario para agregar o editar un proyecto -->
+                    <div class="p-4 sm:p-5 rounded-2xl bg-slate-800/80 border border-slate-700 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h4 id="cp-proj-form-title" class="text-sm sm:text-base font-extrabold text-white">+ Agregar Nuevo Proyecto / Actividad</h4>
+                            <button type="button" id="cp-proj-cancel-edit" class="hidden text-xs font-semibold text-amber-300 hover:underline">Cancelar edición</button>
+                        </div>
+
+                        <input type="hidden" id="cp-proj-id">
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-bold text-slate-300 mb-1">Título del Proyecto / Actividad</label>
+                                <input type="text" id="cp-proj-title" placeholder="Ej: Jornada Solidaria en Plaza 25 de Mayo" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white outline-none focus:ring-2 focus:ring-purple-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-1">Categoría</label>
+                                <select id="cp-proj-category" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white outline-none focus:ring-2 focus:ring-purple-500">
+                                    <option value="talleres">Talleres</option>
+                                    <option value="encuentros">Encuentros</option>
+                                    <option value="participacion">Participación</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-1">Etiqueta (Badge)</label>
+                                <input type="text" id="cp-proj-tag" placeholder="Ej: Taller Gratuito" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white outline-none focus:ring-2 focus:ring-purple-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-1">Fecha / Lugar</label>
+                                <input type="text" id="cp-proj-meta" placeholder="Ej: Sábado 15 hs • Arroyo Seco" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white outline-none focus:ring-2 focus:ring-purple-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-1">Ícono (Emoji)</label>
+                                <input type="text" id="cp-proj-icon" value="✨" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white outline-none focus:ring-2 focus:ring-purple-500">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-1">Resumen corto (Tarjeta)</label>
+                                <textarea id="cp-proj-short" rows="2" placeholder="Breve descripción visible en la tarjeta..." class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white outline-none focus:ring-2 focus:ring-purple-500 resize-none"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-300 mb-1">Descripción completa (Al abrir)</label>
+                                <textarea id="cp-proj-full" rows="2" placeholder="Todos los detalles, horarios e información..." class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white outline-none focus:ring-2 focus:ring-purple-500 resize-none"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Subir imagen para el proyecto -->
+                        <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-700 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                            <div class="flex-1 w-full">
+                                <label class="block text-xs font-bold text-sky-300 uppercase mb-1.5">Foto del Proyecto (Opcional)</label>
+                                <input type="file" id="cp-proj-image-input" accept="image/*" class="block w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-sky-500 file:text-slate-950 hover:file:bg-sky-400 cursor-pointer">
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <img id="cp-proj-image-preview" src="" alt="Vista previa proyecto" class="hidden w-16 h-12 object-cover rounded-lg border border-slate-600">
+                                <button type="button" id="cp-proj-remove-image" class="hidden text-xs text-rose-400 hover:underline">Quitar</button>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-end">
+                            <button type="button" id="cp-save-project-btn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-purple-600 hover:opacity-95 text-white font-bold text-sm shadow">
+                                💾 Guardar Proyecto
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Lista de proyectos existentes -->
+                    <div>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Proyectos y Actividades Publicados</h4>
+                        <div id="cp-projects-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: QUIÉNES SOMOS -->
+                <div id="cp-panel-quienes" class="cp-panel hidden space-y-5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">Título de la sección</label>
+                        <input type="text" id="cp-about-title" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white outline-none focus:ring-2 focus:ring-purple-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">Subtítulo / Introducción</label>
+                        <textarea id="cp-about-sub" rows="2" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white outline-none focus:ring-2 focus:ring-purple-500 resize-none"></textarea>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="p-4 rounded-2xl bg-slate-800/70 border border-slate-700 space-y-2.5">
+                            <span class="text-xs font-bold text-purple-300 uppercase">Pilar 1</span>
+                            <input type="text" id="cp-pillar-0-title" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white outline-none">
+                            <textarea id="cp-pillar-0-desc" rows="3" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-200 outline-none resize-none"></textarea>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-800/70 border border-slate-700 space-y-2.5">
+                            <span class="text-xs font-bold text-fuchsia-300 uppercase">Pilar 2</span>
+                            <input type="text" id="cp-pillar-1-title" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white outline-none">
+                            <textarea id="cp-pillar-1-desc" rows="3" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-200 outline-none resize-none"></textarea>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-800/70 border border-slate-700 space-y-2.5">
+                            <span class="text-xs font-bold text-sky-300 uppercase">Pilar 3</span>
+                            <input type="text" id="cp-pillar-2-title" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white outline-none">
+                            <textarea id="cp-pillar-2-desc" rows="3" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-200 outline-none resize-none"></textarea>
+                        </div>
+                    </div>
+                    <div class="flex justify-end">
+                        <button type="button" id="cp-save-about" class="px-6 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-600 hover:opacity-95 text-white font-bold text-sm shadow-lg">
+                            💾 Guardar Quiénes Somos
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TAB 4: PIE DE PÁGINA -->
+                <div id="cp-panel-footer" class="cp-panel hidden space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">Título Principal del Pie de Página</label>
+                        <input type="text" id="cp-footer-title" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white outline-none focus:ring-2 focus:ring-purple-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">Ubicación / Subtítulo</label>
+                        <input type="text" id="cp-footer-sub" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white outline-none focus:ring-2 focus:ring-purple-500">
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">Número de WhatsApp (Opcional, ej: 5493402123456)</label>
+                            <input type="text" id="cp-footer-wa" placeholder="Dejar vacío para ocultar" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white outline-none focus:ring-2 focus:ring-purple-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 uppercase mb-1.5">Texto extra / Copyright</label>
+                            <input type="text" id="cp-footer-extra" placeholder="Ej: © 2026 Proyecto P.A.I.S." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white outline-none focus:ring-2 focus:ring-purple-500">
+                        </div>
+                    </div>
+                    <div class="flex justify-end pt-2">
+                        <button type="button" id="cp-save-footer" class="px-6 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-600 hover:opacity-95 text-white font-bold text-sm shadow-lg">
+                            💾 Guardar Pie de Página
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TAB 5: BUZÓN Y SISTEMA -->
+                <div id="cp-panel-sistema" class="cp-panel hidden space-y-6">
+                    <!-- Moderación del buzón de ideas -->
+                    <div>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Moderar Muro de Ideas</h4>
+                        <div id="cp-ideas-admin-list" class="space-y-2"></div>
+                    </div>
+
+                    <!-- Seguridad y Copias de Seguridad -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-800">
+                        <div class="p-4 rounded-2xl bg-slate-800/70 border border-slate-700 space-y-3">
+                            <h5 class="text-sm font-bold text-white">Cambiar PIN de acceso</h5>
+                            <div class="flex gap-2">
+                                <input type="text" id="cp-new-pin" placeholder="Nuevo PIN (4+ dígitos)" class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white outline-none">
+                                <button type="button" id="cp-save-pin-btn" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs">Actualizar</button>
+                            </div>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-slate-800/70 border border-slate-700 space-y-3">
+                            <h5 class="text-sm font-bold text-white">Copia de Seguridad y Restauración</h5>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" id="cp-export-json" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs">⬇ Exportar Backup</button>
+                                <label class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs cursor-pointer">
+                                    ⬆ Importar Backup
+                                    <input type="file" id="cp-import-json" accept="application/json" class="hidden">
+                                </label>
+                                <button type="button" id="cp-reset-all" class="px-3.5 py-2 rounded-xl bg-rose-600/20 border border-rose-500/40 text-rose-300 hover:bg-rose-600/35 font-bold text-xs">↺ Restaurar original</button>
+                            </div>
+                            <!-- Confirmación inline sin confirm() -->
+                            <div id="cp-reset-confirm-box" class="hidden p-3 rounded-xl bg-rose-950/60 border border-rose-500/40 flex items-center justify-between gap-2">
+                                <span class="text-xs text-rose-200">¿Seguro que querés restaurar todo?</span>
+                                <div class="flex gap-2">
+                                    <button type="button" id="cp-reset-yes" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold">Sí, restaurar</button>
+                                    <button type="button" id="cp-reset-no" class="px-2.5 py-1 rounded-lg bg-slate-700 text-slate-200 text-xs">Cancelar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
 
     <!-- ========================================================= -->
     <!-- MODAL DE DETALLE DE ACTIVIDAD                             -->
     <!-- ========================================================= -->
     <div id="activity-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
         <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl animate-fade-scale">
-            <div id="modal-banner" class="h-32 p-6 flex flex-col justify-between text-white relative">
+            <div id="modal-banner" class="h-44 p-6 flex flex-col justify-between text-white relative bg-cover bg-center">
+                <div id="modal-banner-overlay" class="hidden absolute inset-0 bg-slate-950/45 pointer-events-none"></div>
                 <button id="modal-close-btn" type="button" aria-label="Cerrar"
-                    class="self-end p-2 rounded-full bg-black/20 hover:bg-black/40 text-white transition-colors">
+                    class="relative z-10 self-end p-2 rounded-full bg-black/30 hover:bg-black/50 text-white transition-colors">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
                 </button>
-                <span id="modal-tag" class="inline-block w-fit px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs font-bold uppercase tracking-wider"></span>
+                <span id="modal-tag" class="relative z-10 inline-block w-fit px-3 py-1 rounded-full bg-white/25 backdrop-blur-md text-xs font-bold uppercase tracking-wider"></span>
             </div>
             <div class="p-6 sm:p-8">
                 <h3 id="modal-title" class="text-2xl font-extrabold text-slate-900 mb-2"></h3>
                 <p id="modal-meta" class="text-xs font-semibold text-purple-700 uppercase tracking-wide mb-4"></p>
                 <p id="modal-desc" class="text-slate-600 text-sm sm:text-base leading-relaxed mb-6"></p>
                 <div class="flex flex-col sm:flex-row gap-3">
-                    <a href="https://www.instagram.com/proyectop.a.i.s" target="_blank" rel="noopener noreferrer"
+                    <a id="modal-ig-link" href="https://www.instagram.com/proyectop.a.i.s" target="_blank" rel="noopener noreferrer"
                        class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-purple-700 to-fuchsia-600 text-white font-semibold text-sm text-center hover:opacity-95 transition-opacity">
                         Ver en Instagram
                     </a>
@@ -486,81 +837,224 @@
     <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-5 py-3 rounded-2xl bg-slate-900 text-white text-sm font-medium shadow-xl border border-slate-700 animate-fade-scale"></div>
 
     <!-- ========================================================= -->
-    <!-- LÓGICA INTERACTIVA (JAVASCRIPT)                           -->
+    <!-- LÓGICA INTERACTIVA + MOTOR DE CPANEL (JAVASCRIPT)         -->
     <!-- ========================================================= -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             // ---------------------------------------------------------
-            // 1. DATOS DE ACTIVIDADES (Basados en las publicaciones de IG)
+            // 1. CONFIGURACIÓN POR DEFECTO Y ESTADO EDITABLE DEL SITIO
             // ---------------------------------------------------------
-            const activities = [
-                {
-                    id: 1,
-                    category: 'talleres',
-                    tag: 'Taller Gratuito',
-                    title: 'Taller de Navidad de Porcelana Fría',
-                    meta: 'Avanzando Despacito • Martes 1 de Diciembre • 14:00 a 16:00 hs',
-                    shortDesc: 'Encuentro creativo abierto y gratuito para armar piezas navideñas simples en porcelana fría.',
-                    fullDesc: 'En el marco de nuestro ciclo "Avanzando Despacito", realizamos este Taller de Navidad Gratuito de Porcelana Fría. La idea es compartir una tarde entre vecinos y ayudar a armar piezas simples y decorativas para las fiestas.',
-                    gradient: 'from-rose-600 to-amber-500',
-                    icon: '🎄'
-                },
-                {
-                    id: 2,
-                    category: 'participacion',
-                    tag: 'Convocatoria',
-                    title: '¿Querés ser parte de P.A.I.S.?',
-                    meta: 'Abierto todo el año • Arroyo Seco',
-                    shortDesc: 'Invitamos a vecinos y vecinas a sumarse con ideas, tiempo o ganas de colaborar por la ciudad.',
-                    fullDesc: 'P.A.I.S. (Proyecto Arroyo Identidad y Solidaridad) es un espacio horizontal y abierto. Si tenés ganas de impulsar actividades culturales, solidarias o propuestas vecinales en Arroyo Seco, ¡te estamos esperando!',
-                    gradient: 'from-purple-700 to-fuchsia-600',
-                    icon: '🤝'
-                },
-                {
-                    id: 3,
-                    category: 'encuentros',
-                    tag: 'Encuentro Vecinal',
-                    title: 'Mesas de Trabajo y Planificación',
-                    meta: 'Reuniones periódicas • Espacio Comunitario',
-                    shortDesc: 'Nos juntamos mate de por medio para organizar nuevas actividades y escuchar inquietudes de los barrios.',
-                    fullDesc: 'Cada reunión es un espacio de diálogo abierto donde planificamos los próximos talleres, evaluamos necesidades solidarias y construimos agenda en conjunto entre todos los integrantes.',
-                    gradient: 'from-indigo-600 to-sky-500',
-                    icon: '🧉'
-                },
-                {
-                    id: 4,
-                    category: 'participacion',
-                    tag: 'Escucha Activa',
-                    title: 'Buzón de Ideas en el Barrio',
-                    meta: 'Participación Ciudadana • En plazas y espacios públicos',
-                    shortDesc: 'Llevamos nuestra urna vecinal para que grandes y chicos acerquen sus propuestas e ideas.',
-                    fullDesc: 'Creemos que las mejores ideas nacen escuchando a la gente. Con nuestra urna móvil y materiales para dibujar y escribir, recolectamos propuestas concretas de los vecinos de Arroyo Seco.',
-                    gradient: 'from-sky-500 to-teal-500',
-                    icon: '🗳️'
-                },
-                {
-                    id: 5,
-                    category: 'encuentros',
-                    tag: 'Charlas Abiertas',
-                    title: 'Capacitaciones y Charlas Comunitarias',
-                    meta: 'Salón de Encuentros • Entrada Libre',
-                    shortDesc: 'Espacios de formación e intercambio abiertos a toda la comunidad arroyense.',
-                    fullDesc: 'Organizamos charlas temáticas y jornadas de capacitación en salones comunitarios para brindar herramientas útiles y fomentar el debate constructivo entre vecinos.',
-                    gradient: 'from-violet-600 to-purple-500',
-                    icon: '🎤'
-                },
-                {
-                    id: 6,
-                    category: 'talleres',
-                    tag: 'Solidaridad',
-                    title: 'Acciones y Campañas Solidarias',
-                    meta: 'Red Solidaria • Arroyo Seco',
-                    shortDesc: 'Acompañamiento comunitario, campañas de concientización y apoyo mutuo entre vecinos.',
-                    fullDesc: 'Trabajamos codo a codo con distintas iniciativas locales, difundiendo campañas de concientización y organizando acciones solidarias que fortalecen el entramado social de nuestra ciudad.',
-                    gradient: 'from-fuchsia-600 to-pink-500',
-                    icon: '💙'
+            const SITE_STORAGE_KEY = 'pais_arroyo_cms_v1';
+
+            const defaultSiteConfig = {
+                pin: '1234',
+                navTitle: 'P.A.I.S.',
+                navSub: 'Arroyo Seco, Santa Fe',
+                logoImage: '',
+                heroBgImage: '',
+                heroBadge: 'Arroyo Seco, Santa Fe • Espacio Vecinal Abierto',
+                heroTitleMain: 'Proyecto Arroyo',
+                heroTitleHighlight: 'Identidad y Solidaridad',
+                heroDesc: 'Vecinos y vecinas comprometidos con Arroyo Seco, abiertos a quienes quieran aportar ideas, tiempo o ganas. ¡Bienvenidos!',
+                heroCta1: '¿Querés ser parte?',
+                heroCta2: 'Ver actividades',
+                igHandle: '@proyectop.a.i.s',
+                igUrl: 'https://www.instagram.com/proyectop.a.i.s',
+                aboutTitle: 'Construyendo comunidad desde Arroyo Seco',
+                aboutSub: 'Creemos en el trabajo colectivo, la escucha activa y los pequeños pasos que generan grandes cambios en nuestros barrios.',
+                pillars: [
+                    {
+                        title: 'Identidad Local',
+                        desc: 'Valoramos nuestra historia, nuestra gente y la cultura de Arroyo Seco, promoviendo espacios de encuentro y pertenencia.'
+                    },
+                    {
+                        title: 'Solidaridad Activa',
+                        desc: 'Impulsamos talleres gratuitos, acciones solidarias y redes de apoyo pensadas junto a las familias de la ciudad.'
+                    },
+                    {
+                        title: 'Puertas Abiertas',
+                        desc: 'No importa si tenés mucho o poco tiempo: siempre hay lugar para sumar una idea, una mano o las ganas de participar.'
+                    }
+                ],
+                footerTitle: 'P.A.I.S. — Proyecto Arroyo Identidad y Solidaridad',
+                footerSub: 'Arroyo Seco, Provincia de Santa Fe, Argentina.',
+                footerWa: '',
+                footerExtra: '',
+                activities: [
+                    {
+                        id: 1,
+                        category: 'talleres',
+                        tag: 'Taller Gratuito',
+                        title: 'Taller de Navidad de Porcelana Fría',
+                        meta: 'Avanzando Despacito • Martes 1 de Diciembre • 14:00 a 16:00 hs',
+                        shortDesc: 'Encuentro creativo abierto y gratuito para armar piezas navideñas simples en porcelana fría.',
+                        fullDesc: 'En el marco de nuestro ciclo "Avanzando Despacito", realizamos este Taller de Navidad Gratuito de Porcelana Fría. La idea es compartir una tarde entre vecinos y ayudar a armar piezas simples y decorativas para las fiestas.',
+                        gradient: 'from-rose-600 to-amber-500',
+                        icon: '🎄',
+                        image: ''
+                    },
+                    {
+                        id: 2,
+                        category: 'participacion',
+                        tag: 'Convocatoria',
+                        title: '¿Querés ser parte de P.A.I.S.?',
+                        meta: 'Abierto todo el año • Arroyo Seco',
+                        shortDesc: 'Invitamos a vecinos y vecinas a sumarse con ideas, tiempo o ganas de colaborar por la ciudad.',
+                        fullDesc: 'P.A.I.S. (Proyecto Arroyo Identidad y Solidaridad) es un espacio horizontal y abierto. Si tenés ganas de impulsar actividades culturales, solidarias o propuestas vecinales en Arroyo Seco, ¡te estamos esperando!',
+                        gradient: 'from-purple-700 to-fuchsia-600',
+                        icon: '🤝',
+                        image: ''
+                    },
+                    {
+                        id: 3,
+                        category: 'encuentros',
+                        tag: 'Encuentro Vecinal',
+                        title: 'Mesas de Trabajo y Planificación',
+                        meta: 'Reuniones periódicas • Espacio Comunitario',
+                        shortDesc: 'Nos juntamos mate de por medio para organizar nuevas actividades y escuchar inquietudes de los barrios.',
+                        fullDesc: 'Cada reunión es un espacio de diálogo abierto donde planificamos los próximos talleres, evaluamos necesidades solidarias y construimos agenda en conjunto entre todos los integrantes.',
+                        gradient: 'from-indigo-600 to-sky-500',
+                        icon: '🧉',
+                        image: ''
+                    },
+                    {
+                        id: 4,
+                        category: 'participacion',
+                        tag: 'Escucha Activa',
+                        title: 'Buzón de Ideas en el Barrio',
+                        meta: 'Participación Ciudadana • En plazas y espacios públicos',
+                        shortDesc: 'Llevamos nuestra urna vecinal para que grandes y chicos acerquen sus propuestas e ideas.',
+                        fullDesc: 'Creemos que las mejores ideas nacen escuchando a la gente. Con nuestra urna móvil y materiales para dibujar y escribir, recolectamos propuestas concretas de los vecinos de Arroyo Seco.',
+                        gradient: 'from-sky-500 to-teal-500',
+                        icon: '🗳️',
+                        image: ''
+                    },
+                    {
+                        id: 5,
+                        category: 'encuentros',
+                        tag: 'Charlas Abiertas',
+                        title: 'Capacitaciones y Charlas Comunitarias',
+                        meta: 'Salón de Encuentros • Entrada Libre',
+                        shortDesc: 'Espacios de formación e intercambio abiertos a toda la comunidad arroyense.',
+                        fullDesc: 'Organizamos charlas temáticas y jornadas de capacitación en salones comunitarios para brindar herramientas útiles y fomentar el debate constructivo entre vecinos.',
+                        gradient: 'from-violet-600 to-purple-500',
+                        icon: '🎤',
+                        image: ''
+                    },
+                    {
+                        id: 6,
+                        category: 'talleres',
+                        tag: 'Solidaridad',
+                        title: 'Acciones y Campañas Solidarias',
+                        meta: 'Red Solidaria • Arroyo Seco',
+                        shortDesc: 'Acompañamiento comunitario, campañas de concientización y apoyo mutuo entre vecinos.',
+                        fullDesc: 'Trabajamos codo a codo con distintas iniciativas locales, difundiendo campañas de concientización y organizando acciones solidarias que fortalecen el entramado social de nuestra ciudad.',
+                        gradient: 'from-fuchsia-600 to-pink-500',
+                        icon: '💙',
+                        image: ''
+                    }
+                ]
+            };
+
+            function cloneDefaultConfig() {
+                return JSON.parse(JSON.stringify(defaultSiteConfig));
+            }
+
+            let siteConfig = cloneDefaultConfig();
+            try {
+                const storedSite = localStorage.getItem(SITE_STORAGE_KEY);
+                if (storedSite) {
+                    const parsed = JSON.parse(storedSite);
+                    siteConfig = { ...cloneDefaultConfig(), ...parsed };
                 }
-            ];
+            } catch (err) {
+                siteConfig = cloneDefaultConfig();
+            }
+
+            function saveSiteConfig() {
+                try {
+                    localStorage.setItem(SITE_STORAGE_KEY, JSON.stringify(siteConfig));
+                    return true;
+                } catch (err) {
+                    showToast('Espacio de almacenamiento lleno. Probá usar imágenes más livianas.');
+                    return false;
+                }
+            }
+
+            // Aplica toda la configuración del cPanel al sitio web en vivo
+            let activeFilter = 'todos';
+            function applySiteConfigToDOM() {
+                // Navbar y Logo
+                document.getElementById('nav-brand-title').textContent = siteConfig.navTitle;
+                document.getElementById('nav-brand-sub').textContent = siteConfig.navSub;
+
+                const navLogoImg = document.getElementById('nav-logo-img');
+                const navLogoDef = document.getElementById('nav-logo-default');
+                const heroLogoImg = document.getElementById('hero-logo-img');
+                const heroLogoDef = document.getElementById('hero-logo-default');
+
+                if (siteConfig.logoImage) {
+                    navLogoImg.src = siteConfig.logoImage;
+                    navLogoImg.classList.remove('hidden');
+                    navLogoDef.classList.add('hidden');
+                    heroLogoImg.src = siteConfig.logoImage;
+                    heroLogoImg.classList.remove('hidden');
+                    heroLogoDef.classList.add('hidden');
+                } else {
+                    navLogoImg.classList.add('hidden');
+                    navLogoDef.classList.remove('hidden');
+                    heroLogoImg.classList.add('hidden');
+                    heroLogoDef.classList.remove('hidden');
+                }
+
+                // Portada / Hero
+                const heroBgLayer = document.getElementById('hero-bg-image-layer');
+                if (siteConfig.heroBgImage) {
+                    heroBgLayer.style.backgroundImage = `url("${siteConfig.heroBgImage}")`;
+                    heroBgLayer.classList.remove('hidden');
+                } else {
+                    heroBgLayer.style.backgroundImage = '';
+                    heroBgLayer.classList.add('hidden');
+                }
+
+                document.getElementById('hero-badge-text').textContent = siteConfig.heroBadge;
+                document.getElementById('hero-title-main').textContent = siteConfig.heroTitleMain;
+                document.getElementById('hero-title-highlight').textContent = siteConfig.heroTitleHighlight;
+                document.getElementById('hero-description').textContent = siteConfig.heroDesc;
+                document.getElementById('hero-cta-primary').textContent = siteConfig.heroCta1;
+                document.getElementById('hero-cta-secondary').textContent = siteConfig.heroCta2;
+                document.getElementById('hero-ig-handle').textContent = siteConfig.igHandle;
+                document.getElementById('hero-ig-link').href = siteConfig.igUrl;
+                document.getElementById('modal-ig-link').href = siteConfig.igUrl;
+
+                // Quiénes Somos
+                document.getElementById('about-title').textContent = siteConfig.aboutTitle;
+                document.getElementById('about-subtitle').textContent = siteConfig.aboutSub;
+                siteConfig.pillars.forEach((p, idx) => {
+                    const tEl = document.getElementById(`pillar-${idx}-title`);
+                    const dEl = document.getElementById(`pillar-${idx}-desc`);
+                    if (tEl) tEl.textContent = p.title;
+                    if (dEl) dEl.textContent = p.desc;
+                });
+
+                // Pie de página
+                document.getElementById('footer-title').textContent = siteConfig.footerTitle;
+                document.getElementById('footer-subtitle').textContent = siteConfig.footerSub;
+                document.getElementById('footer-extra').textContent = siteConfig.footerExtra || '';
+                document.getElementById('footer-ig-link').href = siteConfig.igUrl;
+
+                const waLink = document.getElementById('footer-wa-link');
+                const cleanWa = (siteConfig.footerWa || '').replace(/\D/g, '');
+                if (cleanWa) {
+                    waLink.href = `https://wa.me/${cleanWa}`;
+                    waLink.classList.remove('hidden');
+                } else {
+                    waLink.classList.add('hidden');
+                }
+
+                // Actividades / Proyectos
+                renderActivities(activeFilter);
+            }
 
             // ---------------------------------------------------------
             // 2. MENÚ MÓVIL
@@ -585,32 +1079,54 @@
             });
 
             // ---------------------------------------------------------
-            // 3. RENDERIZADO Y FILTRADO DE ACTIVIDADES
+            // 3. RENDERIZADO Y FILTRADO DE ACTIVIDADES / PROYECTOS
             // ---------------------------------------------------------
             const activitiesGrid = document.getElementById('activities-grid');
             const filterBtns = document.querySelectorAll('.filter-btn');
 
             function renderActivities(filter = 'todos') {
+                activeFilter = filter;
                 activitiesGrid.innerHTML = '';
+                const list = siteConfig.activities || [];
                 const filtered = filter === 'todos'
-                    ? activities
-                    : activities.filter(item => item.category === filter);
+                    ? list
+                    : list.filter(item => item.category === filter);
+
+                if (filtered.length === 0) {
+                    activitiesGrid.innerHTML = '<div class="col-span-full text-center py-10 text-slate-500 text-sm">Todavía no hay proyectos en esta categoría. Podés agregarlos desde el cPanel.</div>';
+                    return;
+                }
 
                 filtered.forEach(item => {
                     const card = document.createElement('article');
                     card.className = 'group bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all flex flex-col cursor-pointer';
+
+                    const headerMedia = item.image
+                        ? `<div class="h-44 relative overflow-hidden bg-slate-900">
+                               <img src="${item.image}" alt="${escapeHTML(item.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                               <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent"></div>
+                               <div class="absolute inset-0 p-4 flex flex-col justify-between text-white">
+                                   <div class="flex items-center justify-between">
+                                       <span class="px-3 py-1 rounded-full bg-black/40 backdrop-blur-md text-xs font-bold uppercase tracking-wider">${escapeHTML(item.tag)}</span>
+                                       <span class="text-xl drop-shadow" aria-hidden="true">${escapeHTML(item.icon || '✨')}</span>
+                                   </div>
+                                   <p class="text-xs font-medium text-white/95 truncate">${escapeHTML(item.meta)}</p>
+                               </div>
+                           </div>`
+                        : `<div class="h-36 bg-gradient-to-br ${item.gradient || 'from-purple-700 to-fuchsia-600'} p-5 flex flex-col justify-between text-white relative overflow-hidden">
+                               <div class="flex items-center justify-between">
+                                   <span class="px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs font-bold uppercase tracking-wider">${escapeHTML(item.tag)}</span>
+                                   <span class="text-2xl" aria-hidden="true">${escapeHTML(item.icon || '✨')}</span>
+                               </div>
+                               <p class="text-xs font-medium text-white/90 truncate">${escapeHTML(item.meta)}</p>
+                           </div>`;
+
                     card.innerHTML = `
-                        <div class="h-36 bg-gradient-to-br ${item.gradient} p-5 flex flex-col justify-between text-white relative overflow-hidden">
-                            <div class="flex items-center justify-between">
-                                <span class="px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs font-bold uppercase tracking-wider">${item.tag}</span>
-                                <span class="text-2xl" aria-hidden="true">${item.icon}</span>
-                            </div>
-                            <p class="text-xs font-medium text-white/90 truncate">${item.meta}</p>
-                        </div>
+                        ${headerMedia}
                         <div class="p-6 flex-1 flex flex-col justify-between">
                             <div>
-                                <h3 class="text-lg font-bold text-slate-900 group-hover:text-purple-700 transition-colors mb-2">${item.title}</h3>
-                                <p class="text-slate-600 text-sm leading-relaxed mb-4">${item.shortDesc}</p>
+                                <h3 class="text-lg font-bold text-slate-900 group-hover:text-purple-700 transition-colors mb-2">${escapeHTML(item.title)}</h3>
+                                <p class="text-slate-600 text-sm leading-relaxed mb-4">${escapeHTML(item.shortDesc)}</p>
                             </div>
                             <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-sm font-semibold text-purple-700">
                                 <span>Ver más detalles</span>
@@ -635,13 +1151,12 @@
                 });
             });
 
-            renderActivities('todos');
-
             // ---------------------------------------------------------
             // 4. MODAL DE DETALLE DE ACTIVIDAD
             // ---------------------------------------------------------
             const modal = document.getElementById('activity-modal');
             const modalBanner = document.getElementById('modal-banner');
+            const modalBannerOverlay = document.getElementById('modal-banner-overlay');
             const modalTag = document.getElementById('modal-tag');
             const modalTitle = document.getElementById('modal-title');
             const modalMeta = document.getElementById('modal-meta');
@@ -650,11 +1165,19 @@
             const modalJoinBtn = document.getElementById('modal-join-btn');
 
             function openActivityModal(item) {
-                modalBanner.className = `h-32 p-6 flex flex-col justify-between text-white relative bg-gradient-to-br ${item.gradient}`;
+                if (item.image) {
+                    modalBanner.className = 'h-48 p-6 flex flex-col justify-between text-white relative bg-cover bg-center';
+                    modalBanner.style.backgroundImage = `url("${item.image}")`;
+                    modalBannerOverlay.classList.remove('hidden');
+                } else {
+                    modalBanner.style.backgroundImage = '';
+                    modalBanner.className = `h-36 p-6 flex flex-col justify-between text-white relative bg-gradient-to-br ${item.gradient || 'from-purple-700 to-fuchsia-600'}`;
+                    modalBannerOverlay.classList.add('hidden');
+                }
                 modalTag.textContent = item.tag;
                 modalTitle.textContent = item.title;
                 modalMeta.textContent = item.meta;
-                modalDesc.textContent = item.fullDesc;
+                modalDesc.textContent = item.fullDesc || item.shortDesc;
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
                 document.body.classList.add('overflow-hidden');
@@ -713,9 +1236,7 @@
             function saveIdeas() {
                 try {
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(ideas));
-                } catch (err) {
-                    // Ignorar si localStorage no está disponible en el entorno
-                }
+                } catch (err) {}
             }
 
             function renderIdeas() {
@@ -807,7 +1328,6 @@
                 showToast('¡Mensaje listo para enviar por Instagram!');
             });
 
-            // Copia compatible con iFrames usando document.execCommand('copy')
             copyDmBtn.addEventListener('click', () => {
                 const textToCopy = generatedDm.textContent;
                 const tempTextarea = document.createElement('textarea');
@@ -826,7 +1346,508 @@
             });
 
             // ---------------------------------------------------------
-            // 7. UTILIDADES (Toast y Escape HTML)
+            // 7. MOTOR DEL CPANEL (EDICIÓN EN VIVO Y SUBIDA DE IMÁGENES)
+            // ---------------------------------------------------------
+            const pinModal = document.getElementById('cpanel-pin-modal');
+            const pinForm = document.getElementById('cpanel-pin-form');
+            const pinInput = document.getElementById('cpanel-pin-input');
+            const pinError = document.getElementById('cpanel-pin-error');
+            const cpanelModal = document.getElementById('cpanel-modal');
+
+            let isCpanelUnlocked = false;
+            let tempProjectImage = '';
+
+            /**
+             * Comprime una imagen subida por el usuario usando Canvas para ahorrar espacio en localStorage
+             */
+            function compressImageFile(file, maxWidth = 960, quality = 0.78) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onerror = () => reject(new Error('Error leyendo archivo'));
+                    reader.onload = (e) => {
+                        const img = new Image();
+                        img.onerror = () => reject(new Error('Imagen inválida'));
+                        img.onload = () => {
+                            const scale = Math.min(1, maxWidth / img.width);
+                            const canvas = document.createElement('canvas');
+                            canvas.width = Math.round(img.width * scale);
+                            canvas.height = Math.round(img.height * scale);
+                            const ctx = canvas.getContext('2d');
+                            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                            resolve(canvas.toDataURL('image/jpeg', quality));
+                        };
+                        img.src = e.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            function openCpanelTrigger() {
+                if (isCpanelUnlocked) {
+                    openCpanel();
+                } else {
+                    pinInput.value = '';
+                    pinError.classList.add('hidden');
+                    pinModal.classList.remove('hidden');
+                    pinModal.classList.add('flex');
+                    setTimeout(() => pinInput.focus(), 80);
+                }
+            }
+
+            document.getElementById('open-cpanel-fab').addEventListener('click', openCpanelTrigger);
+            document.getElementById('open-cpanel-footer').addEventListener('click', openCpanelTrigger);
+            document.getElementById('close-pin-modal').addEventListener('click', () => {
+                pinModal.classList.add('hidden');
+                pinModal.classList.remove('flex');
+            });
+
+            pinForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (pinInput.value.trim() === String(siteConfig.pin)) {
+                    isCpanelUnlocked = true;
+                    pinModal.classList.add('hidden');
+                    pinModal.classList.remove('flex');
+                    openCpanel();
+                } else {
+                    pinError.classList.remove('hidden');
+                }
+            });
+
+            function openCpanel() {
+                populateCpanelFields();
+                renderCpanelProjectsList();
+                renderCpanelIdeasAdmin();
+                cpanelModal.classList.remove('hidden');
+                cpanelModal.classList.add('flex');
+                document.body.classList.add('overflow-hidden');
+            }
+
+            function closeCpanel() {
+                cpanelModal.classList.add('hidden');
+                cpanelModal.classList.remove('flex');
+                document.body.classList.remove('overflow-hidden');
+            }
+
+            document.getElementById('close-cpanel-btn').addEventListener('click', closeCpanel);
+
+            // Cambio de pestañas dentro del cPanel
+            const cpTabBtns = document.querySelectorAll('.cp-tab-btn');
+            const cpPanels = document.querySelectorAll('.cp-panel');
+
+            cpTabBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const target = btn.dataset.cpTab;
+                    cpTabBtns.forEach(b => {
+                        b.className = 'cp-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap transition-colors';
+                    });
+                    btn.className = 'cp-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-purple-600 text-white whitespace-nowrap transition-colors';
+                    cpPanels.forEach(p => p.classList.add('hidden'));
+                    document.getElementById(`cp-panel-${target}`).classList.remove('hidden');
+                });
+            });
+
+            // Cargar valores actuales en todos los inputs del cPanel
+            function populateCpanelFields() {
+                document.getElementById('cp-nav-title').value = siteConfig.navTitle;
+                document.getElementById('cp-nav-sub').value = siteConfig.navSub;
+                document.getElementById('cp-hero-badge').value = siteConfig.heroBadge;
+                document.getElementById('cp-hero-title').value = siteConfig.heroTitleMain;
+                document.getElementById('cp-hero-highlight').value = siteConfig.heroTitleHighlight;
+                document.getElementById('cp-hero-desc').value = siteConfig.heroDesc;
+                document.getElementById('cp-hero-cta1').value = siteConfig.heroCta1;
+                document.getElementById('cp-hero-cta2').value = siteConfig.heroCta2;
+                document.getElementById('cp-ig-handle').value = siteConfig.igHandle;
+                document.getElementById('cp-ig-url').value = siteConfig.igUrl;
+
+                const prevHero = document.getElementById('cp-preview-hero-bg');
+                if (siteConfig.heroBgImage) {
+                    prevHero.src = siteConfig.heroBgImage;
+                    prevHero.classList.remove('hidden');
+                } else {
+                    prevHero.classList.add('hidden');
+                }
+
+                const prevLogo = document.getElementById('cp-preview-logo');
+                if (siteConfig.logoImage) {
+                    prevLogo.src = siteConfig.logoImage;
+                    prevLogo.classList.remove('hidden');
+                } else {
+                    prevLogo.classList.add('hidden');
+                }
+
+                document.getElementById('cp-about-title').value = siteConfig.aboutTitle;
+                document.getElementById('cp-about-sub').value = siteConfig.aboutSub;
+                siteConfig.pillars.forEach((p, idx) => {
+                    document.getElementById(`cp-pillar-${idx}-title`).value = p.title;
+                    document.getElementById(`cp-pillar-${idx}-desc`).value = p.desc;
+                });
+
+                document.getElementById('cp-footer-title').value = siteConfig.footerTitle;
+                document.getElementById('cp-footer-sub').value = siteConfig.footerSub;
+                document.getElementById('cp-footer-wa').value = siteConfig.footerWa || '';
+                document.getElementById('cp-footer-extra').value = siteConfig.footerExtra || '';
+            }
+
+            // Subida de fondo de portada
+            document.getElementById('cp-upload-hero-bg').addEventListener('change', async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                try {
+                    const dataUrl = await compressImageFile(file, 1200, 0.75);
+                    siteConfig.heroBgImage = dataUrl;
+                    const prev = document.getElementById('cp-preview-hero-bg');
+                    prev.src = dataUrl;
+                    prev.classList.remove('hidden');
+                    if (saveSiteConfig()) {
+                        applySiteConfigToDOM();
+                        showToast('Imagen de portada actualizada');
+                    }
+                } catch (err) {
+                    showToast('No se pudo procesar la imagen');
+                }
+            });
+
+            document.getElementById('cp-remove-hero-bg').addEventListener('click', () => {
+                siteConfig.heroBgImage = '';
+                document.getElementById('cp-upload-hero-bg').value = '';
+                document.getElementById('cp-preview-hero-bg').classList.add('hidden');
+                saveSiteConfig();
+                applySiteConfigToDOM();
+                showToast('Se restauró el degradado original de portada');
+            });
+
+            // Subida de logo personalizado
+            document.getElementById('cp-upload-logo').addEventListener('change', async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                try {
+                    const dataUrl = await compressImageFile(file, 320, 0.85);
+                    siteConfig.logoImage = dataUrl;
+                    const prev = document.getElementById('cp-preview-logo');
+                    prev.src = dataUrl;
+                    prev.classList.remove('hidden');
+                    if (saveSiteConfig()) {
+                        applySiteConfigToDOM();
+                        showToast('Logo actualizado');
+                    }
+                } catch (err) {
+                    showToast('No se pudo procesar el logo');
+                }
+            });
+
+            document.getElementById('cp-remove-logo').addEventListener('click', () => {
+                siteConfig.logoImage = '';
+                document.getElementById('cp-upload-logo').value = '';
+                document.getElementById('cp-preview-logo').classList.add('hidden');
+                saveSiteConfig();
+                applySiteConfigToDOM();
+                showToast('Se restauró el emblema P.A.I.S.');
+            });
+
+            // Guardar Portada
+            document.getElementById('cp-save-portada').addEventListener('click', () => {
+                siteConfig.navTitle = document.getElementById('cp-nav-title').value.trim() || 'P.A.I.S.';
+                siteConfig.navSub = document.getElementById('cp-nav-sub').value.trim();
+                siteConfig.heroBadge = document.getElementById('cp-hero-badge').value.trim();
+                siteConfig.heroTitleMain = document.getElementById('cp-hero-title').value.trim();
+                siteConfig.heroTitleHighlight = document.getElementById('cp-hero-highlight').value.trim();
+                siteConfig.heroDesc = document.getElementById('cp-hero-desc').value.trim();
+                siteConfig.heroCta1 = document.getElementById('cp-hero-cta1').value.trim();
+                siteConfig.heroCta2 = document.getElementById('cp-hero-cta2').value.trim();
+                siteConfig.igHandle = document.getElementById('cp-ig-handle').value.trim();
+                siteConfig.igUrl = document.getElementById('cp-ig-url').value.trim() || 'https://www.instagram.com/proyectop.a.i.s';
+                if (saveSiteConfig()) {
+                    applySiteConfigToDOM();
+                    showToast('Portada guardada correctamente');
+                }
+            });
+
+            // Guardar Quiénes Somos
+            document.getElementById('cp-save-about').addEventListener('click', () => {
+                siteConfig.aboutTitle = document.getElementById('cp-about-title').value.trim();
+                siteConfig.aboutSub = document.getElementById('cp-about-sub').value.trim();
+                siteConfig.pillars = [0, 1, 2].map(idx => ({
+                    title: document.getElementById(`cp-pillar-${idx}-title`).value.trim(),
+                    desc: document.getElementById(`cp-pillar-${idx}-desc`).value.trim()
+                }));
+                if (saveSiteConfig()) {
+                    applySiteConfigToDOM();
+                    showToast('Sección Quiénes Somos actualizada');
+                }
+            });
+
+            // Guardar Pie de Página
+            document.getElementById('cp-save-footer').addEventListener('click', () => {
+                siteConfig.footerTitle = document.getElementById('cp-footer-title').value.trim();
+                siteConfig.footerSub = document.getElementById('cp-footer-sub').value.trim();
+                siteConfig.footerWa = document.getElementById('cp-footer-wa').value.trim();
+                siteConfig.footerExtra = document.getElementById('cp-footer-extra').value.trim();
+                if (saveSiteConfig()) {
+                    applySiteConfigToDOM();
+                    showToast('Pie de página actualizado');
+                }
+            });
+
+            // Gestión de Proyectos / Actividades + Subida de Imágenes
+            const projImgInput = document.getElementById('cp-proj-image-input');
+            const projImgPreview = document.getElementById('cp-proj-image-preview');
+            const projRemoveImgBtn = document.getElementById('cp-proj-remove-image');
+
+            projImgInput.addEventListener('change', async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                try {
+                    tempProjectImage = await compressImageFile(file, 800, 0.78);
+                    projImgPreview.src = tempProjectImage;
+                    projImgPreview.classList.remove('hidden');
+                    projRemoveImgBtn.classList.remove('hidden');
+                } catch (err) {
+                    showToast('No se pudo cargar la imagen del proyecto');
+                }
+            });
+
+            projRemoveImgBtn.addEventListener('click', () => {
+                tempProjectImage = '';
+                projImgInput.value = '';
+                projImgPreview.classList.add('hidden');
+                projRemoveImgBtn.classList.add('hidden');
+            });
+
+            function resetProjectForm() {
+                document.getElementById('cp-proj-id').value = '';
+                document.getElementById('cp-proj-title').value = '';
+                document.getElementById('cp-proj-category').value = 'talleres';
+                document.getElementById('cp-proj-tag').value = '';
+                document.getElementById('cp-proj-meta').value = '';
+                document.getElementById('cp-proj-icon').value = '✨';
+                document.getElementById('cp-proj-short').value = '';
+                document.getElementById('cp-proj-full').value = '';
+                tempProjectImage = '';
+                projImgInput.value = '';
+                projImgPreview.classList.add('hidden');
+                projRemoveImgBtn.classList.add('hidden');
+                document.getElementById('cp-proj-form-title').textContent = '+ Agregar Nuevo Proyecto / Actividad';
+                document.getElementById('cp-proj-cancel-edit').classList.add('hidden');
+            }
+
+            document.getElementById('cp-proj-cancel-edit').addEventListener('click', resetProjectForm);
+
+            document.getElementById('cp-save-project-btn').addEventListener('click', () => {
+                const editId = document.getElementById('cp-proj-id').value;
+                const title = document.getElementById('cp-proj-title').value.trim();
+                const category = document.getElementById('cp-proj-category').value;
+                const tag = document.getElementById('cp-proj-tag').value.trim() || 'Proyecto';
+                const meta = document.getElementById('cp-proj-meta').value.trim() || 'Arroyo Seco';
+                const icon = document.getElementById('cp-proj-icon').value.trim() || '✨';
+                const shortDesc = document.getElementById('cp-proj-short').value.trim();
+                const fullDesc = document.getElementById('cp-proj-full').value.trim() || shortDesc;
+
+                if (!title || !shortDesc) {
+                    showToast('Completá al menos el título y el resumen corto');
+                    return;
+                }
+
+                const gradients = [
+                    'from-purple-700 to-fuchsia-600',
+                    'from-sky-500 to-indigo-600',
+                    'from-rose-600 to-amber-500',
+                    'from-emerald-600 to-teal-500'
+                ];
+
+                if (editId) {
+                    const idx = siteConfig.activities.findIndex(a => String(a.id) === String(editId));
+                    if (idx !== -1) {
+                        siteConfig.activities[idx] = {
+                            ...siteConfig.activities[idx],
+                            title, category, tag, meta, icon, shortDesc, fullDesc,
+                            image: tempProjectImage
+                        };
+                    }
+                } else {
+                    siteConfig.activities.unshift({
+                        id: Date.now(),
+                        category, tag, title, meta, shortDesc, fullDesc, icon,
+                        gradient: gradients[siteConfig.activities.length % gradients.length],
+                        image: tempProjectImage
+                    });
+                }
+
+                if (saveSiteConfig()) {
+                    applySiteConfigToDOM();
+                    renderCpanelProjectsList();
+                    resetProjectForm();
+                    showToast(editId ? 'Proyecto actualizado' : 'Nuevo proyecto publicado');
+                }
+            });
+
+            function renderCpanelProjectsList() {
+                const container = document.getElementById('cp-projects-list');
+                container.innerHTML = '';
+
+                siteConfig.activities.forEach(proj => {
+                    const item = document.createElement('div');
+                    item.className = 'p-3.5 rounded-2xl bg-slate-800/70 border border-slate-700 flex items-center gap-3';
+                    const thumb = proj.image
+                        ? `<img src="${proj.image}" alt="" class="w-14 h-14 rounded-xl object-cover shrink-0 border border-slate-600">`
+                        : `<div class="w-14 h-14 rounded-xl bg-gradient-to-br ${proj.gradient || 'from-purple-700 to-fuchsia-600'} flex items-center justify-center text-xl shrink-0">${escapeHTML(proj.icon || '✨')}</div>`;
+
+                    item.innerHTML = `
+                        ${thumb}
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-bold text-white truncate">${escapeHTML(proj.title)}</p>
+                            <p class="text-[11px] text-slate-400 truncate">${escapeHTML(proj.tag)} • ${escapeHTML(proj.meta)}</p>
+                            <div class="flex gap-2 mt-2">
+                                <button type="button" data-edit-id="${proj.id}" class="cp-edit-proj px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 hover:bg-sky-500/30 text-[11px] font-bold">Editar</button>
+                                <button type="button" data-del-id="${proj.id}" class="cp-del-proj px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 text-[11px] font-bold">Eliminar</button>
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(item);
+                });
+
+                container.querySelectorAll('.cp-edit-proj').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const target = siteConfig.activities.find(a => String(a.id) === btn.dataset.editId);
+                        if (!target) return;
+                        document.getElementById('cp-proj-id').value = target.id;
+                        document.getElementById('cp-proj-title').value = target.title;
+                        document.getElementById('cp-proj-category').value = target.category;
+                        document.getElementById('cp-proj-tag').value = target.tag;
+                        document.getElementById('cp-proj-meta').value = target.meta;
+                        document.getElementById('cp-proj-icon').value = target.icon || '✨';
+                        document.getElementById('cp-proj-short').value = target.shortDesc;
+                        document.getElementById('cp-proj-full').value = target.fullDesc || target.shortDesc;
+                        tempProjectImage = target.image || '';
+                        if (tempProjectImage) {
+                            projImgPreview.src = tempProjectImage;
+                            projImgPreview.classList.remove('hidden');
+                            projRemoveImgBtn.classList.remove('hidden');
+                        } else {
+                            projImgPreview.classList.add('hidden');
+                            projRemoveImgBtn.classList.add('hidden');
+                        }
+                        document.getElementById('cp-proj-form-title').textContent = '✏️ Editando Proyecto';
+                        document.getElementById('cp-proj-cancel-edit').classList.remove('hidden');
+                    });
+                });
+
+                container.querySelectorAll('.cp-del-proj').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        siteConfig.activities = siteConfig.activities.filter(a => String(a.id) !== btn.dataset.delId);
+                        saveSiteConfig();
+                        applySiteConfigToDOM();
+                        renderCpanelProjectsList();
+                        showToast('Proyecto eliminado');
+                    });
+                });
+            }
+
+            // Moderación de Ideas desde cPanel
+            function renderCpanelIdeasAdmin() {
+                const container = document.getElementById('cp-ideas-admin-list');
+                container.innerHTML = '';
+                if (ideas.length === 0) {
+                    container.innerHTML = '<p class="text-xs text-slate-400">No hay ideas publicadas en el buzón.</p>';
+                    return;
+                }
+                ideas.forEach(idea => {
+                    const row = document.createElement('div');
+                    row.className = 'p-3 rounded-xl bg-slate-800/70 border border-slate-700 flex items-center justify-between gap-3';
+                    row.innerHTML = `
+                        <div class="min-w-0">
+                            <p class="text-xs text-white font-medium truncate">"${escapeHTML(idea.text)}"</p>
+                            <p class="text-[11px] text-slate-400">${escapeHTML(idea.author)} • ${escapeHTML(idea.category)}</p>
+                        </div>
+                        <button type="button" data-del-idea="${idea.id}" class="cp-del-idea px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500/35 text-xs font-bold shrink-0">Eliminar</button>
+                    `;
+                    container.appendChild(row);
+                });
+
+                container.querySelectorAll('.cp-del-idea').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        ideas = ideas.filter(i => String(i.id) !== btn.dataset.delIdea);
+                        saveIdeas();
+                        renderIdeas();
+                        renderCpanelIdeasAdmin();
+                        showToast('Idea eliminada del muro');
+                    });
+                });
+            }
+
+            // Sistema: Cambiar PIN, Exportar, Importar, Restaurar
+            document.getElementById('cp-save-pin-btn').addEventListener('click', () => {
+                const newPin = document.getElementById('cp-new-pin').value.trim();
+                if (newPin.length < 4) {
+                    showToast('El PIN debe tener al menos 4 caracteres');
+                    return;
+                }
+                siteConfig.pin = newPin;
+                saveSiteConfig();
+                document.getElementById('cp-new-pin').value = '';
+                showToast('PIN actualizado correctamente');
+            });
+
+            document.getElementById('cp-export-json').addEventListener('click', () => {
+                const payload = JSON.stringify({ siteConfig, ideas }, null, 2);
+                const blob = new Blob([payload], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'backup_proyecto_pais.json';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                showToast('Backup descargado (backup_proyecto_pais.json)');
+            });
+
+            document.getElementById('cp-import-json').addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    try {
+                        const data = JSON.parse(ev.target.result);
+                        if (data.siteConfig) {
+                            siteConfig = { ...cloneDefaultConfig(), ...data.siteConfig };
+                            saveSiteConfig();
+                            applySiteConfigToDOM();
+                            populateCpanelFields();
+                            renderCpanelProjectsList();
+                        }
+                        if (Array.isArray(data.ideas)) {
+                            ideas = data.ideas;
+                            saveIdeas();
+                            renderIdeas();
+                            renderCpanelIdeasAdmin();
+                        }
+                        showToast('Copia de seguridad restaurada');
+                    } catch (err) {
+                        showToast('El archivo de backup no es válido');
+                    }
+                };
+                reader.readAsText(file);
+                e.target.value = '';
+            });
+
+            const resetBox = document.getElementById('cp-reset-confirm-box');
+            document.getElementById('cp-reset-all').addEventListener('click', () => resetBox.classList.remove('hidden'));
+            document.getElementById('cp-reset-no').addEventListener('click', () => resetBox.classList.add('hidden'));
+            document.getElementById('cp-reset-yes').addEventListener('click', () => {
+                siteConfig = cloneDefaultConfig();
+                saveSiteConfig();
+                applySiteConfigToDOM();
+                populateCpanelFields();
+                renderCpanelProjectsList();
+                resetBox.classList.add('hidden');
+                showToast('Sitio restaurado a los valores originales');
+            });
+
+            // Aplicar configuración inicial al cargar la página
+            applySiteConfigToDOM();
+
+            // ---------------------------------------------------------
+            // 8. UTILIDADES (Toast y Escape HTML)
             // ---------------------------------------------------------
             let toastTimer;
             function showToast(msg) {
