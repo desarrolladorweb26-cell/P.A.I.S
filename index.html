@@ -859,6 +859,33 @@
 
                 <!-- TAB 5: BUZÓN Y SISTEMA -->
                 <div id="cp-panel-sistema" class="cp-panel hidden space-y-6">
+                    <!-- Panel de estado de la Base de Datos en tiempo real -->
+                    <div class="p-4 rounded-2xl bg-slate-800/80 border border-slate-700 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h4 class="text-sm font-extrabold text-white">🗄️ Estado de la Base de Datos</h4>
+                                <p id="cp-db-status-detail" class="text-xs text-slate-400 mt-0.5">Verificando conexión con la nube...</p>
+                            </div>
+                            <button type="button" id="cp-force-sync-btn" class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs transition-colors">
+                                🔄 Sincronizar todo ahora
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 text-center pt-1">
+                            <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-700/80">
+                                <p id="cp-db-count-act" class="text-base font-extrabold text-sky-400">0</p>
+                                <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Proyectos</p>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-700/80">
+                                <p id="cp-db-count-pho" class="text-base font-extrabold text-fuchsia-400">0</p>
+                                <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Fotos</p>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-700/80">
+                                <p id="cp-db-count-ide" class="text-base font-extrabold text-emerald-400">0</p>
+                                <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Ideas</p>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- Moderación del buzón de ideas -->
                     <div>
                         <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Moderar Muro de Ideas</h4>
@@ -970,7 +997,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         document.addEventListener('DOMContentLoaded', () => {
             try {
@@ -979,26 +1006,17 @@
                 // ---------------------------------------------------------
                 const toastEl = document.getElementById('toast');
                 const cloudStatusBadge = document.getElementById('cloud-status-badge');
+                const dbStatusDetail = document.getElementById('cp-db-status-detail');
                 let toastTimer = null;
 
                 function showToast(message) {
+                    if (!toastEl) return;
                     toastEl.textContent = message;
                     toastEl.classList.remove('hidden');
                     clearTimeout(toastTimer);
                     toastTimer = setTimeout(() => {
                         toastEl.classList.add('hidden');
                     }, 3200);
-                }
-
-                function setCloudStatus(connected, label) {
-                    if (!cloudStatusBadge) return;
-                    if (connected) {
-                        cloudStatusBadge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-[10px] font-bold text-emerald-300';
-                        cloudStatusBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>${escapeHtml(label || 'Nube activa')}`;
-                    } else {
-                        cloudStatusBadge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/30 text-[10px] font-bold text-amber-300';
-                        cloudStatusBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>${escapeHtml(label || 'Modo sesión')}`;
-                    }
                 }
 
                 function escapeHtml(str) {
@@ -1010,37 +1028,42 @@
                         .replace(/'/g, '&#39;');
                 }
 
+                function setCloudStatus(connected, label, detail) {
+                    if (cloudStatusBadge) {
+                        cloudStatusBadge.className = connected
+                            ? 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-[10px] font-bold text-emerald-300'
+                            : 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/30 text-[10px] font-bold text-amber-300';
+                        cloudStatusBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${connected ? 'bg-emerald-400' : 'bg-amber-400 animate-pulse'}"></span>${escapeHtml(label)}`;
+                    }
+                    if (dbStatusDetail && detail) {
+                        dbStatusDetail.textContent = detail;
+                    }
+                }
+
                 /**
-                 * Lee y redimensiona una imagen subida para mantener documentos livianos en la nube
+                 * Comprime imágenes subidas para mantener rendimiento y respetar límites de almacenamiento.
                  */
-                function readAndCompressImage(file, maxDimension = 820, mimeType = 'image/jpeg', quality = 0.74) {
+                function compressImageFile(file, maxWidth = 1000, quality = 0.78, keepPng = false) {
                     return new Promise((resolve, reject) => {
-                        if (!file || !file.type.startsWith('image/')) {
-                            reject(new Error('Archivo no válido'));
-                            return;
-                        }
                         const reader = new FileReader();
-                        reader.onerror = () => reject(new Error('Error al leer archivo'));
+                        reader.onerror = () => reject(new Error('No se pudo leer el archivo.'));
                         reader.onload = (ev) => {
                             const img = new Image();
-                            img.onerror = () => reject(new Error('Error al cargar imagen'));
+                            img.onerror = () => reject(new Error('Archivo de imagen inválido.'));
                             img.onload = () => {
                                 const canvas = document.createElement('canvas');
-                                let { width, height } = img;
-                                if (width > maxDimension || height > maxDimension) {
-                                    if (width > height) {
-                                        height = Math.round((height * maxDimension) / width);
-                                        width = maxDimension;
-                                    } else {
-                                        width = Math.round((width * maxDimension) / height);
-                                        height = maxDimension;
-                                    }
+                                let w = img.width;
+                                let h = img.height;
+                                if (w > maxWidth) {
+                                    h = Math.round((h * maxWidth) / w);
+                                    w = maxWidth;
                                 }
-                                canvas.width = width;
-                                canvas.height = height;
+                                canvas.width = w;
+                                canvas.height = h;
                                 const ctx = canvas.getContext('2d');
-                                ctx.drawImage(img, 0, 0, width, height);
-                                resolve(canvas.toDataURL(mimeType, quality));
+                                ctx.drawImage(img, 0, 0, w, h);
+                                const mime = keepPng ? 'image/png' : 'image/jpeg';
+                                resolve(canvas.toDataURL(mime, keepPng ? undefined : quality));
                             };
                             img.src = ev.target.result;
                         };
@@ -1048,31 +1071,27 @@
                     });
                 }
 
-                // Favicon SVG por defecto con la identidad de P.A.I.S.
+                // Favicon SVG por defecto con emblema P.A.I.S.
                 const DEFAULT_FAVICON_SVG = 'data:image/svg+xml,' + encodeURIComponent(
-                    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
-                    '<circle cx="32" cy="32" r="30" fill="#ffffff" stroke="#5b21b6" stroke-width="4"/>' +
-                    '<text x="32" y="34" text-anchor="middle" font-family="Georgia,serif" font-weight="800" font-size="18" fill="#5b21b6">PAIS</text>' +
-                    '<rect x="14" y="40" width="36" height="3" rx="1.5" fill="#38bdf8"/>' +
-                    '<rect x="14" y="43" width="36" height="3" fill="#ffffff"/>' +
-                    '<rect x="14" y="46" width="36" height="3" rx="1.5" fill="#38bdf8"/>' +
-                    '</svg>'
+                    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+                        <circle cx="32" cy="32" r="30" fill="#ffffff" stroke="#5b21b6" stroke-width="4"/>
+                        <text x="32" y="34" text-anchor="middle" font-family="Georgia,serif" font-weight="800" font-size="18" fill="#7e22ce">PAIS</text>
+                        <rect x="14" y="40" width="36" height="3" rx="1.5" fill="#38bdf8"/>
+                        <rect x="14" y="43" width="36" height="3" fill="#ffffff"/>
+                        <rect x="14" y="46" width="36" height="3" rx="1.5" fill="#38bdf8"/>
+                    </svg>`
                 );
 
                 // ---------------------------------------------------------
-                // 2. DATOS POR DEFECTO Y ESTADO EN MEMORIA SINCRONIZADO
+                // 2. DATOS INICIALES POR DEFECTO Y ESTADO GLOBAL
                 // ---------------------------------------------------------
-                const defaultSiteSettings = {
-                    initialized: true,
+                const DEFAULT_CONFIG = {
                     pin: '1234',
                     navTitle: 'P.A.I.S.',
                     navSub: 'Arroyo Seco, Santa Fe',
-                    logoImage: '',
-                    faviconImage: '',
-                    heroBgImage: '',
                     heroBadge: 'Arroyo Seco, Santa Fe • Espacio Vecinal Abierto',
-                    heroTitleMain: 'Proyecto Arroyo',
-                    heroTitleHighlight: 'Identidad y Solidaridad',
+                    heroTitle: 'Proyecto Arroyo',
+                    heroHighlight: 'Identidad y Solidaridad',
                     heroDesc: 'Vecinos y vecinas comprometidos con Arroyo Seco, abiertos a quienes quieran aportar ideas, tiempo o ganas. ¡Bienvenidos!',
                     heroCta1: '¿Querés ser parte?',
                     heroCta2: 'Ver actividades',
@@ -1081,18 +1100,9 @@
                     aboutTitle: 'Construyendo comunidad desde Arroyo Seco',
                     aboutSub: 'Creemos en el trabajo colectivo, la escucha activa y los pequeños pasos que generan grandes cambios en nuestros barrios.',
                     pillars: [
-                        {
-                            title: 'Identidad Local',
-                            desc: 'Valoramos nuestra historia, nuestra gente y la cultura de Arroyo Seco, promoviendo espacios de encuentro y pertenencia.'
-                        },
-                        {
-                            title: 'Solidaridad Activa',
-                            desc: 'Impulsamos talleres gratuitos, acciones solidarias y redes de apoyo pensadas junto a las familias de la ciudad.'
-                        },
-                        {
-                            title: 'Puertas Abiertas',
-                            desc: 'No importa si tenés mucho o poco tiempo: siempre hay lugar para sumar una idea, una mano o las ganas de participar.'
-                        }
+                        { title: 'Identidad Local', desc: 'Valoramos nuestra historia, nuestra gente y la cultura de Arroyo Seco, promoviendo espacios de encuentro y pertenencia.' },
+                        { title: 'Solidaridad Activa', desc: 'Impulsamos talleres gratuitos, acciones solidarias y redes de apoyo pensadas junto a las familias de la ciudad.' },
+                        { title: 'Puertas Abiertas', desc: 'No importa si tenés mucho o poco tiempo: siempre hay lugar para sumar una idea, una mano o las ganas de participar.' }
                     ],
                     footerTitle: 'P.A.I.S. — Proyecto Arroyo Identidad y Solidaridad',
                     footerSub: 'Arroyo Seco, Provincia de Santa Fe, Argentina.',
@@ -1100,585 +1110,496 @@
                     footerExtra: ''
                 };
 
-                const defaultActivities = [
+                const DEFAULT_MEDIA = {
+                    heroBg: '',
+                    logoImg: '',
+                    faviconImg: ''
+                };
+
+                const DEFAULT_ACTIVITIES = [
                     {
-                        id: 'act-1',
+                        id: 'act-navidad',
+                        title: 'Taller de Navidad Gratuito de Porcelana Fría',
                         category: 'talleres',
                         tag: 'Taller Gratuito',
-                        title: 'Taller de Navidad de Porcelana Fría',
                         meta: 'Martes 1 de Diciembre • 14:00 a 16:00 hs',
-                        short: 'Ciclo "Avanzando Despacito": aprendé a armar piezas navideñas simples en un espacio abierto.',
-                        full: 'Encuentro gratuito de porcelana fría pensado para vecinos y vecinas de Arroyo Seco. La idea es compartir una tarde creativa y armar piezas navideñas simples entre todos.',
-                        gradient: 'from-rose-600 to-amber-500',
                         icon: '🎄',
-                        image: '',
-                        createdAt: 600
+                        gradient: 'from-rose-600 to-amber-500',
+                        short: 'Ciclo "Avanzando Despacito": encuentro abierto para aprender a armar piezas navideñas simples.',
+                        full: 'Un espacio creativo, gratuito y abierto a toda la comunidad de Arroyo Seco. La idea es compartir una tarde entre vecinos armando adornos navideños simples en porcelana fría, sin necesidad de experiencia previa.',
+                        image: ''
                     },
                     {
-                        id: 'act-2',
-                        category: 'encuentros',
-                        tag: 'Reunión Abierta',
+                        id: 'act-mesas',
                         title: 'Mesas de Trabajo Vecinales',
-                        meta: 'Encuentros periódicos • Arroyo Seco',
-                        short: 'Nos juntamos mate de por medio para organizar nuevas actividades y escuchar propuestas.',
-                        full: 'Espacios horizontales donde vecinos de distintos barrios nos reunimos a planificar talleres, charlas y campañas solidarias para la comunidad.',
-                        gradient: 'from-indigo-600 to-sky-500',
-                        icon: '🧉',
-                        image: '',
-                        createdAt: 500
-                    },
-                    {
-                        id: 'act-3',
-                        category: 'participacion',
-                        tag: 'Escucha Activa',
-                        title: 'Buzón de Ideas en la Plaza',
-                        meta: 'Actividad territorial • Arroyo Seco',
-                        short: 'Salimos con nuestra urna para recolectar inquietudes y proyectos de los vecinos.',
-                        full: 'Recorremos distintos puntos de la ciudad con nuestro buzón de sugerencias para que cada vecino y vecina pueda acercar ideas que mejoren nuestra comunidad.',
-                        gradient: 'from-purple-700 to-fuchsia-600',
-                        icon: '📬',
-                        image: '',
-                        createdAt: 400
-                    },
-                    {
-                        id: 'act-4',
                         category: 'encuentros',
-                        tag: 'Charla Abierta',
-                        title: 'Jornadas y Capacitaciones',
-                        meta: 'Espacio Comunitario • Entrada libre',
-                        short: 'Charlas informativas y capacitaciones abiertas para toda la comunidad local.',
-                        full: 'Organizamos charlas y encuentros formativos junto a referentes locales para compartir herramientas útiles con las familias de Arroyo Seco.',
-                        gradient: 'from-sky-600 to-teal-500',
-                        icon: '🎤',
-                        image: '',
-                        createdAt: 300
+                        tag: 'Encuentro',
+                        meta: 'Reuniones periódicas • Arroyo Seco',
+                        icon: '🧉',
+                        gradient: 'from-indigo-600 to-sky-500',
+                        short: 'Nos juntamos mate de por medio para planificar proyectos, talleres y propuestas barriales.',
+                        full: 'Nuestras mesas de trabajo son el corazón de P.A.I.S. Vecinos y vecinas nos reunimos para escuchar inquietudes, organizar talleres gratuitos y proyectar acciones concretas para nuestra ciudad.',
+                        image: ''
                     },
                     {
-                        id: 'act-5',
+                        id: 'act-buzon',
+                        title: 'Urna Vecinal y Escucha Activa',
+                        category: 'participacion',
+                        tag: 'Participación',
+                        meta: 'Plazas y barrios de Arroyo Seco',
+                        icon: '🗳️',
+                        gradient: 'from-purple-700 to-fuchsia-600',
+                        short: 'Salimos a los espacios públicos con nuestra urna para recolectar ideas y propuestas de cada barrio.',
+                        full: 'Acercamos nuestro buzón de ideas a distintos puntos de Arroyo Seco para que cada vecino pueda expresar qué talleres, mejoras o acciones solidarias le gustaría impulsar.',
+                        image: ''
+                    },
+                    {
+                        id: 'act-solidaria',
+                        title: 'Acciones y Campañas Solidarias',
                         category: 'participacion',
                         tag: 'Solidaridad',
-                        title: 'Acciones y Redes Solidarias',
-                        meta: 'Todo el año • Arroyo Seco',
-                        short: 'Acompañamiento comunitario y campañas solidarias impulsadas por voluntarios.',
-                        full: 'Trabajamos en red para acompañar distintas causas solidarias de la ciudad, sumando manos y recursos de forma transparente.',
-                        gradient: 'from-fuchsia-600 to-pink-500',
+                        meta: 'Durante todo el año • Red Vecinal',
                         icon: '💙',
-                        image: '',
-                        createdAt: 200
-                    },
-                    {
-                        id: 'act-6',
-                        category: 'participacion',
-                        tag: 'Convocatoria',
-                        title: '¿Querés ser parte de P.A.I.S.?',
-                        meta: 'Inscripción abierta todo el año',
-                        short: 'Sumá tus ideas, tu tiempo o tus ganas de hacer algo positivo por Arroyo Seco.',
-                        full: 'Nuestro espacio está siempre abierto. Podés colaborar desde la organización de talleres, difusión, propuestas barriales o acompañando en las jornadas.',
-                        gradient: 'from-violet-700 to-purple-500',
-                        icon: '✨',
-                        image: '',
-                        createdAt: 100
+                        gradient: 'from-fuchsia-600 to-pink-500',
+                        short: 'Iniciativas de apoyo mutuo y acompañamiento junto a familias e instituciones locales.',
+                        full: 'Coordinamos campañas solidarias y actividades comunitarias construidas desde el compromiso y la empatía entre vecinos y vecinas de Arroyo Seco.',
+                        image: ''
                     }
                 ];
 
-                const defaultPortfolio = [
+                const DEFAULT_PORTFOLIO = [
                     {
                         id: 'pho-1',
-                        title: 'Taller de Navidad en Porcelana Fría',
+                        title: 'Taller de Porcelana Fría',
                         category: 'Talleres',
-                        caption: 'Tarde creativa compartiendo con vecinos de Arroyo Seco.',
-                        image: 'https://placehold.co/800x600/5b21b6/ffffff?text=Taller+Porcelana+Fria',
-                        createdAt: 300
+                        caption: 'Tarde creativa y gratuita compartiendo manualidades navideñas en Arroyo Seco.',
+                        image: 'https://placehold.co/800x600/5b21b6/ffffff?text=Taller+Gratuito+P.A.I.S.',
+                        createdAt: 1700000001
                     },
                     {
                         id: 'pho-2',
                         title: 'Mesa de Trabajo Vecinal',
                         category: 'Encuentros',
-                        caption: 'Planificando nuevas propuestas mate de por medio.',
-                        image: 'https://placehold.co/800x600/0284c7/ffffff?text=Encuentro+Vecinal',
-                        createdAt: 200
+                        caption: 'Planificando nuevas propuestas e iniciativas junto a vecinos y vecinas.',
+                        image: 'https://placehold.co/800x600/0284c7/ffffff?text=Encuentros+Vecinales',
+                        createdAt: 1700000002
                     },
                     {
                         id: 'pho-3',
                         title: 'Buzón de Ideas en la Plaza',
                         category: 'Comunidad',
-                        caption: 'Escuchando inquietudes y proyectos de cada barrio.',
-                        image: 'https://placehold.co/800x600/a21caf/ffffff?text=Buzon+Comunitario',
-                        createdAt: 100
+                        caption: 'Escuchando propuestas e inquietudes en los distintos barrios de la ciudad.',
+                        image: 'https://placehold.co/800x600/c026d3/ffffff?text=Buzon+de+Ideas+Arroyo+Seco',
+                        createdAt: 1700000003
                     }
                 ];
 
-                const defaultIdeas = [
+                const DEFAULT_IDEAS = [
                     {
                         id: 'idea-1',
                         author: 'Lucía',
                         category: 'Solidaridad',
                         text: 'Jornada solidaria de intercambio de útiles y libros escolares antes del inicio de clases.',
-                        likes: 5,
-                        date: 'Propuesta inicial',
-                        createdAt: 200
+                        likes: 3,
+                        createdAt: 1700000001
                     },
                     {
                         id: 'idea-2',
-                        author: 'Martín de Barrio Norte',
+                        author: 'Martín',
                         category: 'Talleres y Cultura',
-                        text: 'Sumar un taller gratuito de reciclado creativo para chicos y familias los fines de semana.',
-                        likes: 3,
-                        date: 'Propuesta inicial',
-                        createdAt: 100
+                        text: 'Taller gratuito de oficios y reparaciones básicas del hogar para jóvenes y adultos.',
+                        likes: 2,
+                        createdAt: 1700000002
                     }
                 ];
 
-                function cloneObj(obj) {
-                    return JSON.parse(JSON.stringify(obj));
-                }
+                const LOCAL_STORAGE_KEY = 'pais_arroyo_seco_db_v3';
 
-                // Estado activo en memoria (sincronizado con la nube en tiempo real)
-                let siteSettings = cloneObj(defaultSiteSettings);
-                let activities = cloneObj(defaultActivities);
-                let portfolio = cloneObj(defaultPortfolio);
-                let ideas = cloneObj(defaultIdeas);
+                let siteConfig = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+                let siteMedia = JSON.parse(JSON.stringify(DEFAULT_MEDIA));
+                let activities = JSON.parse(JSON.stringify(DEFAULT_ACTIVITIES));
+                let portfolioPhotos = JSON.parse(JSON.stringify(DEFAULT_PORTFOLIO));
+                let ideas = JSON.parse(JSON.stringify(DEFAULT_IDEAS));
 
-                // ---------------------------------------------------------
-                // 2.5. CONEXIÓN Y SINCRONIZACIÓN EN LA NUBE (FIRESTORE)
-                // ---------------------------------------------------------
-                const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+                let currentActivityFilter = 'todos';
+                let currentPortfolioFilter = 'todas';
+                let currentLightboxIndex = 0;
+                let filteredPortfolioCache = [];
+
+                // Estado de conexión con Firestore
                 let db = null;
-                let auth = null;
-                let currentUser = null;
                 let cloudReady = false;
+                let appId = typeof __app_id !== 'undefined' ? __app_id : 'proyecto-pais-arroyo-seco';
 
-                function getConfigDocRef() {
-                    return doc(db, 'artifacts', appId, 'public', 'data', 'site_config', 'main');
-                }
-                function getActivitiesColRef() {
-                    return collection(db, 'artifacts', appId, 'public', 'data', 'activities');
-                }
-                function getPortfolioColRef() {
-                    return collection(db, 'artifacts', appId, 'public', 'data', 'portfolio');
-                }
-                function getIdeasColRef() {
-                    return collection(db, 'artifacts', appId, 'public', 'data', 'ideas');
-                }
-
-                async function persistSiteSettings() {
-                    if (!cloudReady || !db || !currentUser) return true;
+                function saveLocalSnapshot() {
                     try {
-                        await setDoc(getConfigDocRef(), { ...siteSettings, initialized: true });
-                        return true;
-                    } catch (err) {
-                        console.error('Error guardando configuración en la nube:', err);
-                        showToast('No se pudo guardar en la nube. Probá con imágenes más livianas.');
-                        return false;
+                        const payload = {
+                            config: siteConfig,
+                            media: siteMedia,
+                            activities,
+                            portfolio: portfolioPhotos,
+                            ideas
+                        };
+                        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(payload));
+                    } catch (e) {
+                        console.warn('No se pudo guardar copia local (cuota excedida o modo privado):', e);
                     }
                 }
 
-                async function persistActivity(act) {
-                    if (!cloudReady || !db || !currentUser) return true;
+                function loadLocalSnapshot() {
                     try {
-                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'activities', act.id), act);
-                        return true;
-                    } catch (err) {
-                        console.error('Error guardando actividad:', err);
-                        showToast('No se pudo guardar el proyecto en la nube.');
-                        return false;
+                        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                        if (!raw) return;
+                        const parsed = JSON.parse(raw);
+                        if (parsed.config) siteConfig = { ...DEFAULT_CONFIG, ...parsed.config };
+                        if (parsed.media) siteMedia = { ...DEFAULT_MEDIA, ...parsed.media };
+                        if (Array.isArray(parsed.activities) && parsed.activities.length) activities = parsed.activities;
+                        if (Array.isArray(parsed.portfolio) && parsed.portfolio.length) portfolioPhotos = parsed.portfolio;
+                        if (Array.isArray(parsed.ideas)) ideas = parsed.ideas;
+                    } catch (e) {
+                        console.warn('No se pudo leer copia local:', e);
                     }
                 }
 
-                async function removeActivityCloud(id) {
-                    if (!cloudReady || !db || !currentUser) return true;
-                    try {
-                        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'activities', id));
-                        return true;
-                    } catch (err) {
-                        console.error('Error eliminando actividad:', err);
-                        showToast('No se pudo eliminar el proyecto.');
-                        return false;
-                    }
+                // Cargar respaldo local inmediatamente para mostrar datos sin parpadeo
+                loadLocalSnapshot();
+
+                // Helpers de rutas Firestore
+                const getPublicDoc = (colName, docId) => doc(db, 'artifacts', appId, 'public', 'data', colName, docId);
+                const getPublicCol = (colName) => collection(db, 'artifacts', appId, 'public', 'data', colName);
+
+                function updateDbCountersUI() {
+                    const cAct = document.getElementById('cp-db-count-act');
+                    const cPho = document.getElementById('cp-db-count-pho');
+                    const cIde = document.getElementById('cp-db-count-ide');
+                    if (cAct) cAct.textContent = String(activities.length);
+                    if (cPho) cPho.textContent = String(portfolioPhotos.length);
+                    if (cIde) cIde.textContent = String(ideas.length);
+                }
+
+                // Funciones de persistencia (Nube + LocalStorage)
+                async function persistConfig() {
+                    saveLocalSnapshot();
+                    if (!cloudReady || !db) return;
+                    await setDoc(getPublicDoc('pais_settings', 'main'), siteConfig, { merge: true });
+                }
+
+                async function persistMediaKey(key, value) {
+                    siteMedia[key] = value || '';
+                    saveLocalSnapshot();
+                    if (!cloudReady || !db) return;
+                    await setDoc(getPublicDoc('pais_media', key), { data: siteMedia[key], updatedAt: Date.now() });
+                }
+
+                async function persistActivity(item) {
+                    saveLocalSnapshot();
+                    if (!cloudReady || !db) return;
+                    await setDoc(getPublicDoc('pais_activities', item.id), item);
+                }
+
+                async function removeActivityFromDb(id) {
+                    saveLocalSnapshot();
+                    if (!cloudReady || !db) return;
+                    await deleteDoc(getPublicDoc('pais_activities', id));
                 }
 
                 async function persistPhoto(photo) {
-                    if (!cloudReady || !db || !currentUser) return true;
-                    try {
-                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'portfolio', photo.id), photo);
-                        return true;
-                    } catch (err) {
-                        console.error('Error guardando foto:', err);
-                        showToast('No se pudo subir la foto a la nube.');
-                        return false;
-                    }
+                    saveLocalSnapshot();
+                    if (!cloudReady || !db) return;
+                    await setDoc(getPublicDoc('pais_portfolio', photo.id), photo);
                 }
 
-                async function removePhotoCloud(id) {
-                    if (!cloudReady || !db || !currentUser) return true;
-                    try {
-                        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'portfolio', id));
-                        return true;
-                    } catch (err) {
-                        console.error('Error eliminando foto:', err);
-                        showToast('No se pudo eliminar la foto.');
-                        return false;
-                    }
+                async function removePhotoFromDb(id) {
+                    saveLocalSnapshot();
+                    if (!cloudReady || !db) return;
+                    await deleteDoc(getPublicDoc('pais_portfolio', id));
                 }
 
                 async function persistIdea(idea) {
-                    if (!cloudReady || !db || !currentUser) return true;
-                    try {
-                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ideas', idea.id), idea);
-                        return true;
-                    } catch (err) {
-                        console.error('Error guardando idea:', err);
-                        showToast('No se pudo publicar la idea en la nube.');
-                        return false;
-                    }
+                    saveLocalSnapshot();
+                    if (!cloudReady || !db) return;
+                    await setDoc(getPublicDoc('pais_ideas', idea.id), idea);
                 }
 
-                async function updateIdeaLikesCloud(id, newLikes) {
-                    if (!cloudReady || !db || !currentUser) return true;
-                    try {
-                        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ideas', id), { likes: newLikes });
-                        return true;
-                    } catch (err) {
-                        console.error('Error actualizando apoyo:', err);
-                        return false;
-                    }
+                async function removeIdeaFromDb(id) {
+                    saveLocalSnapshot();
+                    if (!cloudReady || !db) return;
+                    await deleteDoc(getPublicDoc('pais_ideas', id));
                 }
 
-                async function removeIdeaCloud(id) {
-                    if (!cloudReady || !db || !currentUser) return true;
-                    try {
-                        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ideas', id));
-                        return true;
-                    } catch (err) {
-                        console.error('Error eliminando idea:', err);
-                        showToast('No se pudo eliminar la idea.');
+                async function syncAllToCloud() {
+                    saveLocalSnapshot();
+                    if (!cloudReady || !db) {
+                        showToast('Guardado en almacenamiento local del navegador.');
                         return false;
                     }
-                }
-
-                async function seedInitialDataIfNeeded() {
-                    if (!db || !currentUser) return;
-                    const cfgSnap = await getDoc(getConfigDocRef());
-                    if (!cfgSnap.exists()) {
-                        await setDoc(getConfigDocRef(), cloneObj(defaultSiteSettings));
+                    try {
+                        await setDoc(getPublicDoc('pais_settings', 'main'), siteConfig);
                         await Promise.all([
-                            ...defaultActivities.map(a => setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'activities', a.id), a)),
-                            ...defaultPortfolio.map(p => setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'portfolio', p.id), p)),
-                            ...defaultIdeas.map(i => setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ideas', i.id), i))
+                            setDoc(getPublicDoc('pais_media', 'heroBg'), { data: siteMedia.heroBg || '', updatedAt: Date.now() }),
+                            setDoc(getPublicDoc('pais_media', 'logoImg'), { data: siteMedia.logoImg || '', updatedAt: Date.now() }),
+                            setDoc(getPublicDoc('pais_media', 'faviconImg'), { data: siteMedia.faviconImg || '', updatedAt: Date.now() }),
+                            ...activities.map(a => setDoc(getPublicDoc('pais_activities', a.id), a)),
+                            ...portfolioPhotos.map(p => setDoc(getPublicDoc('pais_portfolio', p.id), p)),
+                            ...ideas.map(i => setDoc(getPublicDoc('pais_ideas', i.id), i))
                         ]);
+                        showToast('Todo sincronizado con la base de datos en la nube.');
+                        return true;
+                    } catch (err) {
+                        console.error('Error sincronizando todo:', err);
+                        showToast('Error al sincronizar con la nube.');
+                        return false;
                     }
                 }
 
+                /**
+                 * Inicializa Firebase Firestore si el entorno provee __firebase_config.
+                 */
                 async function initCloudSync() {
                     try {
                         if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-                            setCloudStatus(false, 'Modo local');
-                            return;
+                            setCloudStatus(false, 'Modo Local', 'Guardado automático en este navegador (sin configuración de nube).');
+                            return false;
                         }
-                        const firebaseConfig = JSON.parse(__firebase_config);
+                        const firebaseConfig = typeof __firebase_config === 'string'
+                            ? JSON.parse(__firebase_config)
+                            : __firebase_config;
+
                         const app = initializeApp(firebaseConfig);
-                        auth = getAuth(app);
+                        const auth = getAuth(app);
                         db = getFirestore(app);
 
-                        // Autenticación obligatoria antes de cualquier consulta
                         if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                            const cred = await signInWithCustomToken(auth, __initial_auth_token);
-                            currentUser = cred.user;
+                            try {
+                                await signInWithCustomToken(auth, __initial_auth_token);
+                            } catch {
+                                await signInAnonymously(auth);
+                            }
                         } else {
-                            const cred = await signInAnonymously(auth);
-                            currentUser = cred.user;
-                        }
-
-                        if (!currentUser) {
-                            setCloudStatus(false, 'Sin conexión');
-                            return;
+                            await signInAnonymously(auth);
                         }
 
                         cloudReady = true;
-                        await seedInitialDataIfNeeded();
-                        setCloudStatus(true, 'Nube activa');
+                        setCloudStatus(true, 'Nube activa', 'Conectado en tiempo real con la base de datos en la nube.');
 
-                        // Escucha en tiempo real: Configuración del sitio
-                        onSnapshot(getConfigDocRef(), (snap) => {
+                        // Sembrar configuración inicial si es la primera vez
+                        const settingsRef = getPublicDoc('pais_settings', 'main');
+                        const settingsSnap = await getDoc(settingsRef);
+                        if (!settingsSnap.exists()) {
+                            await syncAllToCloud();
+                        }
+
+                        // Listeners en tiempo real
+                        onSnapshot(settingsRef, (snap) => {
                             if (snap.exists()) {
-                                const data = snap.data();
-                                siteSettings = {
-                                    ...cloneObj(defaultSiteSettings),
-                                    ...data,
-                                    pillars: Array.isArray(data.pillars) && data.pillars.length === 3
-                                        ? data.pillars
-                                        : cloneObj(defaultSiteSettings.pillars)
-                                };
-                                applySiteConfigToDOM();
+                                siteConfig = { ...DEFAULT_CONFIG, ...snap.data() };
+                                applyConfigToDOM();
+                                saveLocalSnapshot();
                             }
-                        }, (err) => {
-                            console.error('Error sincronizando configuración:', err);
                         });
 
-                        // Escucha en tiempo real: Proyectos / Actividades
-                        onSnapshot(getActivitiesColRef(), (snap) => {
-                            const items = [];
-                            snap.forEach(docSnap => items.push({ id: docSnap.id, ...docSnap.data() }));
-                            items.sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
-                            activities = items;
-                            renderActivities(activeFilter);
-                            if (!cpanelModal.classList.contains('hidden')) renderAdminProjects();
-                        }, (err) => {
-                            console.error('Error sincronizando actividades:', err);
+                        ['heroBg', 'logoImg', 'faviconImg'].forEach((key) => {
+                            onSnapshot(getPublicDoc('pais_media', key), (snap) => {
+                                if (snap.exists()) {
+                                    siteMedia[key] = snap.data().data || '';
+                                    applyMediaToDOM();
+                                    saveLocalSnapshot();
+                                }
+                            });
                         });
 
-                        // Escucha en tiempo real: Portafolio de Fotos
-                        onSnapshot(getPortfolioColRef(), (snap) => {
-                            const items = [];
-                            snap.forEach(docSnap => items.push({ id: docSnap.id, ...docSnap.data() }));
-                            items.sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
-                            portfolio = items;
-                            renderPortfolio(activePortfolioFilter);
-                            if (!cpanelModal.classList.contains('hidden')) renderAdminPortfolio();
-                        }, (err) => {
-                            console.error('Error sincronizando portafolio:', err);
+                        onSnapshot(getPublicCol('pais_activities'), (snap) => {
+                            if (!snap.empty) {
+                                activities = snap.docs.map(d => d.data());
+                                renderActivities();
+                                renderAdminProjects();
+                                updateDbCountersUI();
+                                saveLocalSnapshot();
+                            }
                         });
 
-                        // Escucha en tiempo real: Buzón de Ideas
-                        onSnapshot(getIdeasColRef(), (snap) => {
-                            const items = [];
-                            snap.forEach(docSnap => items.push({ id: docSnap.id, ...docSnap.data() }));
-                            items.sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
-                            ideas = items;
+                        onSnapshot(getPublicCol('pais_portfolio'), (snap) => {
+                            if (!snap.empty) {
+                                portfolioPhotos = snap.docs
+                                    .map(d => d.data())
+                                    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                                renderPortfolio();
+                                renderAdminPortfolio();
+                                updateDbCountersUI();
+                                saveLocalSnapshot();
+                            }
+                        });
+
+                        onSnapshot(getPublicCol('pais_ideas'), (snap) => {
+                            ideas = snap.docs
+                                .map(d => d.data())
+                                .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
                             renderIdeas();
-                            if (!cpanelModal.classList.contains('hidden')) renderAdminIdeas();
-                        }, (err) => {
-                            console.error('Error sincronizando ideas:', err);
+                            renderAdminIdeas();
+                            updateDbCountersUI();
+                            saveLocalSnapshot();
                         });
+
+                        return true;
                     } catch (err) {
                         console.error('Error iniciando sincronización en la nube:', err);
-                        setCloudStatus(false, 'Modo sesión');
+                        setCloudStatus(false, 'Modo Local', 'No se pudo conectar a la nube; usando guardado local.');
+                        return false;
                     }
                 }
 
                 // ---------------------------------------------------------
-                // 3. APLICAR CONFIGURACIÓN AL DOM (EN VIVO)
+                // 3. APLICAR CONFIGURACIÓN E IMÁGENES AL DOM (EN VIVO)
                 // ---------------------------------------------------------
-                let activeFilter = 'todos';
-                let activePortfolioFilter = 'todas';
-
-                function applyFavicon(faviconSrc) {
-                    const favEl = document.getElementById('site-favicon');
-                    const appleEl = document.getElementById('site-apple-icon');
-                    const finalSrc = faviconSrc || DEFAULT_FAVICON_SVG;
-                    if (favEl) {
-                        favEl.type = faviconSrc ? 'image/png' : 'image/svg+xml';
-                        favEl.href = finalSrc;
+                function applyFavicon() {
+                    const href = siteMedia.faviconImg || DEFAULT_FAVICON_SVG;
+                    const fav = document.getElementById('site-favicon');
+                    const apple = document.getElementById('site-apple-icon');
+                    if (fav) {
+                        fav.type = siteMedia.faviconImg ? 'image/png' : 'image/svg+xml';
+                        fav.href = href;
                     }
-                    if (appleEl) {
-                        appleEl.href = finalSrc;
-                    }
+                    if (apple) apple.href = href;
                 }
 
-                function applySiteConfigToDOM() {
-                    // Navbar
-                    document.getElementById('nav-brand-title').textContent = siteSettings.navTitle;
-                    document.getElementById('nav-brand-sub').textContent = siteSettings.navSub;
-
-                    // Logo personalizado o emblema por defecto
-                    const navLogoImg = document.getElementById('nav-logo-img');
-                    const navLogoDef = document.getElementById('nav-logo-default');
-                    const heroLogoImg = document.getElementById('hero-logo-img');
-                    const heroLogoDef = document.getElementById('hero-logo-default');
-
-                    if (siteSettings.logoImage) {
-                        navLogoImg.src = siteSettings.logoImage;
-                        navLogoImg.classList.remove('hidden');
-                        navLogoDef.classList.add('hidden');
-                        heroLogoImg.src = siteSettings.logoImage;
-                        heroLogoImg.classList.remove('hidden');
-                        heroLogoDef.classList.add('hidden');
-                    } else {
-                        navLogoImg.classList.add('hidden');
-                        navLogoDef.classList.remove('hidden');
-                        heroLogoImg.classList.add('hidden');
-                        heroLogoDef.classList.remove('hidden');
-                    }
-
-                    // Favicon
-                    applyFavicon(siteSettings.faviconImage);
-
-                    // Fondo de portada personalizado
+                function applyMediaToDOM() {
+                    // Fondo de portada
                     const heroBgLayer = document.getElementById('hero-bg-image-layer');
-                    if (siteSettings.heroBgImage) {
-                        heroBgLayer.style.backgroundImage = `url('${siteSettings.heroBgImage}')`;
-                        heroBgLayer.classList.remove('hidden');
-                    } else {
-                        heroBgLayer.style.backgroundImage = '';
-                        heroBgLayer.classList.add('hidden');
+                    if (heroBgLayer) {
+                        if (siteMedia.heroBg) {
+                            heroBgLayer.style.backgroundImage = `url('${siteMedia.heroBg}')`;
+                            heroBgLayer.classList.remove('hidden');
+                        } else {
+                            heroBgLayer.style.backgroundImage = '';
+                            heroBgLayer.classList.add('hidden');
+                        }
                     }
 
-                    // Textos de portada e Instagram
-                    document.getElementById('hero-badge-text').textContent = siteSettings.heroBadge;
-                    document.getElementById('hero-title-main').textContent = siteSettings.heroTitleMain;
-                    document.getElementById('hero-title-highlight').textContent = siteSettings.heroTitleHighlight;
-                    document.getElementById('hero-description').textContent = siteSettings.heroDesc;
-                    document.getElementById('hero-cta-primary').textContent = siteSettings.heroCta1;
-                    document.getElementById('hero-cta-secondary').textContent = siteSettings.heroCta2;
-                    document.getElementById('hero-ig-handle').textContent = siteSettings.igHandle;
+                    // Logo en Navbar y Hero
+                    const navImg = document.getElementById('nav-logo-img');
+                    const navDef = document.getElementById('nav-logo-default');
+                    const heroImg = document.getElementById('hero-logo-img');
+                    const heroDef = document.getElementById('hero-logo-default');
 
-                    const igUrl = siteSettings.igUrl || 'https://www.instagram.com/proyectop.a.i.s';
-                    document.getElementById('hero-ig-link').href = igUrl;
-                    document.getElementById('join-ig-link').href = igUrl;
-                    document.getElementById('join-ig-link').textContent = `Abrir Instagram ${siteSettings.igHandle}`;
-                    document.getElementById('footer-ig-link').href = igUrl;
-                    document.getElementById('modal-ig-link').href = igUrl;
+                    if (siteMedia.logoImg) {
+                        if (navImg) { navImg.src = siteMedia.logoImg; navImg.classList.remove('hidden'); }
+                        if (navDef) navDef.classList.add('hidden');
+                        if (heroImg) { heroImg.src = siteMedia.logoImg; heroImg.classList.remove('hidden'); }
+                        if (heroDef) heroDef.classList.add('hidden');
+                    } else {
+                        if (navImg) navImg.classList.add('hidden');
+                        if (navDef) navDef.classList.remove('hidden');
+                        if (heroImg) heroImg.classList.add('hidden');
+                        if (heroDef) heroDef.classList.remove('hidden');
+                    }
 
-                    // Quiénes Somos
-                    document.getElementById('about-title').textContent = siteSettings.aboutTitle;
-                    document.getElementById('about-subtitle').textContent = siteSettings.aboutSub;
-                    siteSettings.pillars.forEach((p, idx) => {
-                        const tEl = document.getElementById(`pillar-${idx}-title`);
-                        const dEl = document.getElementById(`pillar-${idx}-desc`);
-                        if (tEl) tEl.textContent = p.title;
-                        if (dEl) dEl.textContent = p.desc;
+                    applyFavicon();
+                }
+
+                function applyConfigToDOM() {
+                    const setText = (id, val) => {
+                        const el = document.getElementById(id);
+                        if (el) el.textContent = val || '';
+                    };
+
+                    setText('nav-brand-title', siteConfig.navTitle);
+                    setText('nav-brand-sub', siteConfig.navSub);
+                    setText('hero-badge-text', siteConfig.heroBadge);
+                    setText('hero-title-main', siteConfig.heroTitle);
+                    setText('hero-title-highlight', siteConfig.heroHighlight);
+                    setText('hero-description', siteConfig.heroDesc);
+                    setText('hero-cta-primary', siteConfig.heroCta1);
+                    setText('hero-cta-secondary', siteConfig.heroCta2);
+                    setText('hero-ig-handle', siteConfig.igHandle);
+
+                    const igUrl = siteConfig.igUrl || 'https://www.instagram.com/proyectop.a.i.s';
+                    ['hero-ig-link', 'join-ig-link', 'footer-ig-link', 'modal-ig-link'].forEach((id) => {
+                        const a = document.getElementById(id);
+                        if (a) a.href = igUrl;
+                    });
+                    const joinIg = document.getElementById('join-ig-link');
+                    if (joinIg) joinIg.textContent = `Abrir Instagram ${siteConfig.igHandle || '@proyectop.a.i.s'}`;
+
+                    setText('about-title', siteConfig.aboutTitle);
+                    setText('about-subtitle', siteConfig.aboutSub);
+                    (siteConfig.pillars || []).forEach((p, idx) => {
+                        setText(`pillar-${idx}-title`, p.title);
+                        setText(`pillar-${idx}-desc`, p.desc);
                     });
 
-                    // Pie de Página y WhatsApp flotante
-                    document.getElementById('footer-title').textContent = siteSettings.footerTitle;
-                    document.getElementById('footer-subtitle').textContent = siteSettings.footerSub;
-                    document.getElementById('footer-extra').textContent = siteSettings.footerExtra || '';
+                    setText('footer-title', siteConfig.footerTitle);
+                    setText('footer-subtitle', siteConfig.footerSub);
+                    setText('footer-extra', siteConfig.footerExtra);
 
-                    const footerWaLink = document.getElementById('footer-wa-link');
-                    const floatingWaBtn = document.getElementById('floating-wa-btn');
-                    const cleanWa = String(siteSettings.footerWa || '').replace(/\D/g, '');
+                    // WhatsApp en pie de página y botón flotante
+                    const cleanWa = String(siteConfig.footerWa || '').replace(/\D/g, '');
+                    const footerWa = document.getElementById('footer-wa-link');
+                    const floatWa = document.getElementById('floating-wa-btn');
+
                     if (cleanWa) {
-                        const waUrl = `https://wa.me/${cleanWa}?text=${encodeURIComponent('¡Hola Proyecto P.A.I.S.! Quiero hacer una consulta.')}`;
-                        footerWaLink.href = waUrl;
-                        footerWaLink.classList.remove('hidden');
-                        floatingWaBtn.href = waUrl;
-                        floatingWaBtn.target = '_blank';
+                        const waHref = `https://wa.me/${cleanWa}?text=${encodeURIComponent('¡Hola Proyecto P.A.I.S.! Me gustaría comunicarme con ustedes.')}`;
+                        if (footerWa) { footerWa.href = waHref; footerWa.classList.remove('hidden'); }
+                        if (floatWa) {
+                            floatWa.href = waHref;
+                            floatWa.setAttribute('target', '_blank');
+                            floatWa.title = 'Escribinos por WhatsApp';
+                        }
                     } else {
-                        footerWaLink.classList.add('hidden');
-                        floatingWaBtn.href = '#sumate';
-                        floatingWaBtn.removeAttribute('target');
+                        if (footerWa) footerWa.classList.add('hidden');
+                        if (floatWa) {
+                            floatWa.href = '#sumate';
+                            floatWa.removeAttribute('target');
+                            floatWa.title = 'Sumate a P.A.I.S.';
+                        }
                     }
-
-                    // Renderizar actividades y portafolio
-                    renderActivities(activeFilter);
-                    renderPortfolio(activePortfolioFilter);
                 }
 
                 // ---------------------------------------------------------
-                // 4. MENÚ MÓVIL RESPONSIVO
+                // 4. MENÚ MÓVIL
                 // ---------------------------------------------------------
                 const mobileMenuBtn = document.getElementById('mobile-menu-btn');
                 const mobileMenu = document.getElementById('mobile-menu');
                 const iconMenu = document.getElementById('icon-menu');
                 const iconClose = document.getElementById('icon-close');
 
-                function toggleMobileMenu(forceClose = false) {
-                    const shouldOpen = forceClose ? false : mobileMenu.classList.contains('hidden');
-                    mobileMenu.classList.toggle('hidden', !shouldOpen);
-                    iconMenu.classList.toggle('hidden', shouldOpen);
-                    iconClose.classList.toggle('hidden', !shouldOpen);
-                    mobileMenuBtn.setAttribute('aria-expanded', String(shouldOpen));
+                if (mobileMenuBtn && mobileMenu) {
+                    mobileMenuBtn.addEventListener('click', () => {
+                        const isHidden = mobileMenu.classList.toggle('hidden');
+                        mobileMenuBtn.setAttribute('aria-expanded', String(!isHidden));
+                        if (iconMenu) iconMenu.classList.toggle('hidden', !isHidden);
+                        if (iconClose) iconClose.classList.toggle('hidden', isHidden);
+                    });
+
+                    document.querySelectorAll('.mobile-link').forEach((link) => {
+                        link.addEventListener('click', () => {
+                            mobileMenu.classList.add('hidden');
+                            mobileMenuBtn.setAttribute('aria-expanded', 'false');
+                            if (iconMenu) iconMenu.classList.remove('hidden');
+                            if (iconClose) iconClose.classList.add('hidden');
+                        });
+                    });
                 }
 
-                mobileMenuBtn.addEventListener('click', () => toggleMobileMenu());
-                document.querySelectorAll('.mobile-link').forEach(link => {
-                    link.addEventListener('click', () => toggleMobileMenu(true));
-                });
-
                 // ---------------------------------------------------------
-                // 5. ACTIVIDADES FILTRABLES Y MODAL DE DETALLE
+                // 5. ACTIVIDADES (RENDERIZADO, FILTROS Y MODAL)
                 // ---------------------------------------------------------
                 const activitiesGrid = document.getElementById('activities-grid');
-                const filterBtns = document.querySelectorAll('.filter-btn');
                 const activityModal = document.getElementById('activity-modal');
-                const modalBanner = document.getElementById('modal-banner');
-                const modalBannerOverlay = document.getElementById('modal-banner-overlay');
-                const modalTag = document.getElementById('modal-tag');
-                const modalTitle = document.getElementById('modal-title');
-                const modalMeta = document.getElementById('modal-meta');
-                const modalDesc = document.getElementById('modal-desc');
 
-                function renderActivities(filter = 'todos') {
-                    activeFilter = filter;
-                    const list = Array.isArray(activities) ? activities : [];
-                    const filtered = filter === 'todos' ? list : list.filter(a => a.category === filter);
-
-                    if (filtered.length === 0) {
-                        activitiesGrid.innerHTML = `
-                            <div class="col-span-full text-center py-12 px-6 rounded-3xl bg-white border border-slate-200 text-slate-500 text-sm">
-                                No hay actividades en esta categoría todavía. Podés agregarlas desde <strong>cPanel → Proyectos e Imágenes</strong>.
-                            </div>
-                        `;
-                        return;
+                function openActivityModal(item) {
+                    const banner = document.getElementById('modal-banner');
+                    const overlay = document.getElementById('modal-banner-overlay');
+                    if (banner) {
+                        banner.className = `h-44 p-6 flex flex-col justify-between text-white relative bg-cover bg-center ${item.image ? '' : 'bg-gradient-to-r ' + (item.gradient || 'from-purple-700 to-fuchsia-600')}`;
+                        banner.style.backgroundImage = item.image ? `url('${item.image}')` : '';
                     }
+                    if (overlay) overlay.classList.toggle('hidden', !item.image);
 
-                    activitiesGrid.innerHTML = filtered.map(act => {
-                        const hasImg = Boolean(act.image);
-                        const headerStyle = hasImg
-                            ? `style="background-image: url('${escapeHtml(act.image)}');"`
-                            : '';
-                        const headerClasses = hasImg
-                            ? 'bg-cover bg-center relative'
-                            : `bg-gradient-to-r ${escapeHtml(act.gradient || 'from-purple-700 to-fuchsia-600')}`;
+                    document.getElementById('modal-tag').textContent = item.tag || 'Actividad';
+                    document.getElementById('modal-title').textContent = item.title || '';
+                    document.getElementById('modal-meta').textContent = item.meta || '';
+                    document.getElementById('modal-desc').textContent = item.full || item.short || '';
 
-                        return `
-                            <article data-act-id="${escapeHtml(act.id)}"
-                                class="activity-card group bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all cursor-pointer flex flex-col">
-                                <div class="h-40 p-5 text-white flex flex-col justify-between ${headerClasses}" ${headerStyle}>
-                                    ${hasImg ? '<div class="absolute inset-0 bg-slate-950/40 group-hover:bg-slate-950/30 transition-colors"></div>' : ''}
-                                    <div class="relative z-10 flex items-center justify-between gap-2">
-                                        <span class="px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-[11px] font-bold uppercase tracking-wider">${escapeHtml(act.tag)}</span>
-                                        <span class="text-2xl drop-shadow">${escapeHtml(act.icon || '✨')}</span>
-                                    </div>
-                                    <p class="relative z-10 text-xs font-medium text-white/90 truncate">${escapeHtml(act.meta)}</p>
-                                </div>
-                                <div class="p-6 flex-1 flex flex-col">
-                                    <h3 class="text-lg font-bold text-slate-900 group-hover:text-purple-700 transition-colors mb-2">${escapeHtml(act.title)}</h3>
-                                    <p class="text-sm text-slate-600 leading-relaxed flex-1 mb-4">${escapeHtml(act.short)}</p>
-                                    <span class="inline-flex items-center gap-1 text-xs font-bold text-purple-700 group-hover:gap-2 transition-all">
-                                        Ver detalles <span aria-hidden="true">→</span>
-                                    </span>
-                                </div>
-                            </article>
-                        `;
-                    }).join('');
-
-                    activitiesGrid.querySelectorAll('.activity-card').forEach(card => {
-                        card.addEventListener('click', () => {
-                            const found = list.find(a => a.id === card.dataset.actId);
-                            if (found) openActivityModal(found);
-                        });
-                    });
-                }
-
-                filterBtns.forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        const selected = btn.dataset.filter || 'todos';
-                        filterBtns.forEach(b => {
-                            if (b === btn) {
-                                b.className = 'filter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-purple-700 text-white shadow-sm transition-all';
-                            } else {
-                                b.className = 'filter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-purple-50 transition-all';
-                            }
-                        });
-                        renderActivities(selected);
-                    });
-                });
-
-                function openActivityModal(act) {
-                    if (act.image) {
-                        modalBanner.className = 'h-48 p-6 flex flex-col justify-between text-white relative bg-cover bg-center';
-                        modalBanner.style.backgroundImage = `url('${act.image}')`;
-                        modalBannerOverlay.classList.remove('hidden');
-                    } else {
-                        modalBanner.style.backgroundImage = '';
-                        modalBanner.className = `h-44 p-6 flex flex-col justify-between text-white relative bg-gradient-to-r ${act.gradient || 'from-purple-700 to-fuchsia-600'}`;
-                        modalBannerOverlay.classList.add('hidden');
-                    }
-                    modalTag.textContent = act.tag;
-                    modalTitle.textContent = act.title;
-                    modalMeta.textContent = act.meta;
-                    modalDesc.textContent = act.full || act.short;
                     activityModal.classList.remove('hidden');
                     activityModal.classList.add('flex');
                 }
@@ -1688,92 +1609,83 @@
                     activityModal.classList.remove('flex');
                 }
 
-                document.getElementById('modal-close-btn').addEventListener('click', closeActivityModal);
-                activityModal.addEventListener('click', (e) => {
+                document.getElementById('modal-close-btn')?.addEventListener('click', closeActivityModal);
+                activityModal?.addEventListener('click', (e) => {
                     if (e.target === activityModal) closeActivityModal();
                 });
-                document.getElementById('modal-join-btn').addEventListener('click', () => {
+                document.getElementById('modal-join-btn')?.addEventListener('click', () => {
                     closeActivityModal();
-                    document.getElementById('sumate').scrollIntoView({ behavior: 'smooth' });
+                    document.getElementById('sumate')?.scrollIntoView({ behavior: 'smooth' });
                 });
 
-                // ---------------------------------------------------------
-                // 5.5. PORTAFOLIO DE FOTOS Y VISOR LIGHTBOX
-                // ---------------------------------------------------------
-                const portfolioGrid = document.getElementById('portfolio-grid');
-                const portfolioFilterBtns = document.querySelectorAll('.pfilter-btn');
-                const lightboxModal = document.getElementById('lightbox-modal');
-                const lightboxImg = document.getElementById('lightbox-img');
-                const lightboxCat = document.getElementById('lightbox-cat');
-                const lightboxTitle = document.getElementById('lightbox-title');
-                const lightboxCaption = document.getElementById('lightbox-caption');
+                function renderActivities() {
+                    if (!activitiesGrid) return;
+                    const list = currentActivityFilter === 'todos'
+                        ? activities
+                        : activities.filter(a => a.category === currentActivityFilter);
 
-                let currentLightboxList = [];
-                let currentLightboxIndex = 0;
-
-                function renderPortfolio(filter = 'todas') {
-                    activePortfolioFilter = filter;
-                    const list = Array.isArray(portfolio) ? portfolio : [];
-                    const filtered = filter === 'todas' ? list : list.filter(p => p.category === filter);
-                    currentLightboxList = filtered;
-
-                    if (filtered.length === 0) {
-                        portfolioGrid.innerHTML = `
-                            <div class="col-span-full text-center py-12 px-6 rounded-3xl bg-slate-50 border border-slate-200 text-slate-500 text-sm">
-                                Todavía no hay fotos cargadas en esta categoría. Podés subirlas desde <strong>cPanel → Portafolio</strong>.
-                            </div>
-                        `;
+                    if (!list.length) {
+                        activitiesGrid.innerHTML = `<div class="col-span-full text-center py-10 text-slate-500 text-sm">Todavía no hay actividades en esta categoría.</div>`;
                         return;
                     }
 
-                    portfolioGrid.innerHTML = filtered.map((photo, idx) => `
-                        <figure data-photo-idx="${idx}" class="portfolio-item group relative cursor-pointer rounded-3xl overflow-hidden bg-slate-100 border border-slate-200/80 shadow-sm hover:shadow-xl transition-all aspect-[4/3]">
-                            <img src="${escapeHtml(photo.image)}" alt="${escapeHtml(photo.title || 'Foto P.A.I.S.')}"
-                                onerror="this.src='https://placehold.co/800x600/2e1065/ffffff?text=Proyecto+P.A.I.S.'"
-                                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/20 to-transparent opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-5 text-white">
-                                <span class="inline-block w-fit px-2.5 py-0.5 rounded-full bg-fuchsia-600/90 text-[10px] font-bold uppercase tracking-wider mb-1.5">${escapeHtml(photo.category || 'Comunidad')}</span>
-                                <h3 class="font-bold text-sm sm:text-base leading-snug">${escapeHtml(photo.title || 'Proyecto P.A.I.S.')}</h3>
-                                ${photo.caption ? `<p class="text-xs text-slate-200 line-clamp-2 mt-0.5">${escapeHtml(photo.caption)}</p>` : ''}
-                            </div>
-                        </figure>
-                    `).join('');
+                    activitiesGrid.innerHTML = '';
+                    list.forEach((item) => {
+                        const card = document.createElement('article');
+                        card.className = 'bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all flex flex-col cursor-pointer';
+                        const headerStyle = item.image
+                            ? `style="background-image:url('${item.image}')"`
+                            : '';
+                        const headerClass = item.image
+                            ? 'h-44 bg-cover bg-center relative p-5 flex items-start justify-between text-white'
+                            : `h-44 bg-gradient-to-r ${item.gradient || 'from-purple-700 to-fuchsia-600'} relative p-5 flex items-start justify-between text-white`;
 
-                    portfolioGrid.querySelectorAll('.portfolio-item').forEach(fig => {
-                        fig.addEventListener('click', () => {
-                            openLightbox(Number(fig.dataset.photoIdx) || 0);
-                        });
+                        card.innerHTML = `
+                            <div class="${headerClass}" ${headerStyle}>
+                                ${item.image ? '<div class="absolute inset-0 bg-slate-950/35"></div>' : ''}
+                                <span class="relative z-10 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs font-bold uppercase tracking-wider">${escapeHtml(item.tag || 'Actividad')}</span>
+                                <span class="relative z-10 text-2xl">${escapeHtml(item.icon || '✨')}</span>
+                            </div>
+                            <div class="p-6 flex-1 flex flex-col">
+                                <p class="text-xs font-semibold text-purple-700 mb-1.5">${escapeHtml(item.meta || '')}</p>
+                                <h3 class="text-lg font-extrabold text-slate-900 mb-2 leading-snug">${escapeHtml(item.title)}</h3>
+                                <p class="text-sm text-slate-600 leading-relaxed flex-1 mb-4">${escapeHtml(item.short)}</p>
+                                <span class="inline-flex items-center gap-1.5 text-sm font-bold text-purple-700">Ver detalles →</span>
+                            </div>
+                        `;
+                        card.addEventListener('click', () => openActivityModal(item));
+                        activitiesGrid.appendChild(card);
                     });
                 }
 
-                portfolioFilterBtns.forEach(btn => {
+                document.querySelectorAll('.filter-btn').forEach((btn) => {
                     btn.addEventListener('click', () => {
-                        const selected = btn.dataset.pfilter || 'todas';
-                        portfolioFilterBtns.forEach(b => {
-                            if (b === btn) {
-                                b.className = 'pfilter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-purple-700 text-white shadow-sm transition-all';
-                            } else {
-                                b.className = 'pfilter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-50 text-slate-600 border border-slate-200 hover:bg-purple-50 transition-all';
-                            }
+                        currentActivityFilter = btn.dataset.filter || 'todos';
+                        document.querySelectorAll('.filter-btn').forEach((b) => {
+                            const active = b === btn;
+                            b.className = active
+                                ? 'filter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-purple-700 text-white shadow-sm transition-all'
+                                : 'filter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-purple-50 transition-all';
                         });
-                        renderPortfolio(selected);
+                        renderActivities();
                     });
                 });
 
-                function updateLightboxView() {
-                    const photo = currentLightboxList[currentLightboxIndex];
-                    if (!photo) return;
-                    lightboxImg.src = photo.image;
-                    lightboxImg.alt = photo.title || 'Foto P.A.I.S.';
-                    lightboxCat.textContent = photo.category || 'Comunidad';
-                    lightboxTitle.textContent = photo.title || '';
-                    lightboxCaption.textContent = photo.caption || '';
-                }
+                // ---------------------------------------------------------
+                // 6. PORTAFOLIO DE FOTOS + VISOR LIGHTBOX
+                // ---------------------------------------------------------
+                const portfolioGrid = document.getElementById('portfolio-grid');
+                const lightboxModal = document.getElementById('lightbox-modal');
 
-                function openLightbox(index) {
-                    if (!currentLightboxList.length) return;
-                    currentLightboxIndex = (index + currentLightboxList.length) % currentLightboxList.length;
-                    updateLightboxView();
+                function showLightboxAt(index) {
+                    if (!filteredPortfolioCache.length) return;
+                    currentLightboxIndex = (index + filteredPortfolioCache.length) % filteredPortfolioCache.length;
+                    const photo = filteredPortfolioCache[currentLightboxIndex];
+                    document.getElementById('lightbox-img').src = photo.image;
+                    document.getElementById('lightbox-img').alt = photo.title || 'Foto P.A.I.S.';
+                    document.getElementById('lightbox-cat').textContent = photo.category || 'Comunidad';
+                    document.getElementById('lightbox-title').textContent = photo.title || '';
+                    document.getElementById('lightbox-caption').textContent = photo.caption || '';
                     lightboxModal.classList.remove('hidden');
                     lightboxModal.classList.add('flex');
                 }
@@ -1783,67 +1695,102 @@
                     lightboxModal.classList.remove('flex');
                 }
 
-                document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
-                document.getElementById('lightbox-prev').addEventListener('click', () => {
-                    if (!currentLightboxList.length) return;
-                    currentLightboxIndex = (currentLightboxIndex - 1 + currentLightboxList.length) % currentLightboxList.length;
-                    updateLightboxView();
-                });
-                document.getElementById('lightbox-next').addEventListener('click', () => {
-                    if (!currentLightboxList.length) return;
-                    currentLightboxIndex = (currentLightboxIndex + 1) % currentLightboxList.length;
-                    updateLightboxView();
-                });
-                lightboxModal.addEventListener('click', (e) => {
+                document.getElementById('lightbox-close')?.addEventListener('click', closeLightbox);
+                document.getElementById('lightbox-prev')?.addEventListener('click', () => showLightboxAt(currentLightboxIndex - 1));
+                document.getElementById('lightbox-next')?.addEventListener('click', () => showLightboxAt(currentLightboxIndex + 1));
+                lightboxModal?.addEventListener('click', (e) => {
                     if (e.target === lightboxModal) closeLightbox();
                 });
 
-                // ---------------------------------------------------------
-                // 6. BUZÓN DE IDEAS INTERACTIVO (SINCRONIZADO EN LA NUBE)
-                // ---------------------------------------------------------
-                const ideaForm = document.getElementById('idea-form');
-                const ideasListEl = document.getElementById('ideas-list');
-                const ideasCountEl = document.getElementById('ideas-count');
+                function renderPortfolio() {
+                    if (!portfolioGrid) return;
+                    filteredPortfolioCache = currentPortfolioFilter === 'todas'
+                        ? portfolioPhotos
+                        : portfolioPhotos.filter(p => p.category === currentPortfolioFilter);
 
-                function renderIdeas() {
-                    ideasCountEl.textContent = `${ideas.length} ${ideas.length === 1 ? 'idea' : 'ideas'}`;
-                    if (ideas.length === 0) {
-                        ideasListEl.innerHTML = '<div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 text-center text-sm text-slate-500">Todavía no hay ideas en el muro. ¡Sé el primero en dejar una!</div>';
+                    if (!filteredPortfolioCache.length) {
+                        portfolioGrid.innerHTML = `<div class="col-span-full text-center py-10 text-slate-500 text-sm">No hay fotos en esta categoría todavía.</div>`;
                         return;
                     }
 
-                    ideasListEl.innerHTML = ideas.map(item => `
-                        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-purple-200 transition-colors">
-                            <div class="flex items-center justify-between gap-2 mb-2">
-                                <span class="px-2.5 py-0.5 rounded-lg bg-purple-100 text-purple-800 text-xs font-bold">${escapeHtml(item.category)}</span>
-                                <span class="text-xs text-slate-400">${escapeHtml(item.date)}</span>
+                    portfolioGrid.innerHTML = '';
+                    filteredPortfolioCache.forEach((photo, idx) => {
+                        const card = document.createElement('button');
+                        card.type = 'button';
+                        card.className = 'group relative aspect-[4/3] rounded-3xl overflow-hidden bg-slate-100 border border-slate-200 shadow-sm hover:shadow-xl transition-all text-left focus:outline-none focus:ring-2 focus:ring-purple-500';
+                        card.innerHTML = `
+                            <img src="${photo.image}" alt="${escapeHtml(photo.title || 'Foto P.A.I.S.')}" loading="lazy"
+                                onerror="this.src='https://placehold.co/800x600/5b21b6/ffffff?text=Proyecto+P.A.I.S.'"
+                                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent p-4 flex flex-col justify-end">
+                                <span class="w-fit px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-md text-[10px] font-bold text-white uppercase tracking-wider mb-1">${escapeHtml(photo.category || 'Comunidad')}</span>
+                                <p class="text-white font-bold text-sm leading-snug line-clamp-1">${escapeHtml(photo.title || 'Foto P.A.I.S.')}</p>
                             </div>
-                            <p class="text-slate-800 text-sm sm:text-base leading-relaxed mb-3">"${escapeHtml(item.text)}"</p>
-                            <div class="flex items-center justify-between gap-2 text-xs text-slate-500">
-                                <span class="font-semibold text-slate-700">— ${escapeHtml(item.author)}</span>
-                                <button type="button" data-like-id="${escapeHtml(item.id)}"
-                                    class="like-idea-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-fuchsia-300 hover:text-fuchsia-700 font-semibold text-slate-700 transition-colors">
-                                    👍 Apoyar (<span>${Number(item.likes) || 0}</span>)
-                                </button>
-                            </div>
-                        </div>
-                    `).join('');
-
-                    ideasListEl.querySelectorAll('.like-idea-btn').forEach(btn => {
-                        btn.addEventListener('click', async () => {
-                            const found = ideas.find(i => i.id === btn.dataset.likeId);
-                            if (found) {
-                                const updatedLikes = (Number(found.likes) || 0) + 1;
-                                found.likes = updatedLikes;
-                                renderIdeas();
-                                await updateIdeaLikesCloud(found.id, updatedLikes);
-                                showToast('¡Gracias por apoyar esta idea!');
-                            }
-                        });
+                        `;
+                        card.addEventListener('click', () => showLightboxAt(idx));
+                        portfolioGrid.appendChild(card);
                     });
                 }
 
-                ideaForm.addEventListener('submit', async (e) => {
+                document.querySelectorAll('.pfilter-btn').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        currentPortfolioFilter = btn.dataset.pfilter || 'todas';
+                        document.querySelectorAll('.pfilter-btn').forEach((b) => {
+                            const active = b === btn;
+                            b.className = active
+                                ? 'pfilter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-purple-700 text-white shadow-sm transition-all'
+                                : 'pfilter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-50 text-slate-600 border border-slate-200 hover:bg-purple-50 transition-all';
+                        });
+                        renderPortfolio();
+                    });
+                });
+
+                // ---------------------------------------------------------
+                // 7. BUZÓN DE IDEAS INTERACTIVO
+                // ---------------------------------------------------------
+                const ideasListEl = document.getElementById('ideas-list');
+                const ideasCountEl = document.getElementById('ideas-count');
+                const ideaForm = document.getElementById('idea-form');
+
+                function renderIdeas() {
+                    if (!ideasListEl) return;
+                    if (ideasCountEl) {
+                        ideasCountEl.textContent = `${ideas.length} ${ideas.length === 1 ? 'idea' : 'ideas'}`;
+                    }
+
+                    if (!ideas.length) {
+                        ideasListEl.innerHTML = `<div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 text-center text-sm text-slate-500">Todavía no hay ideas publicadas. ¡Sé el primero en proponer una!</div>`;
+                        return;
+                    }
+
+                    ideasListEl.innerHTML = '';
+                    ideas.forEach((idea) => {
+                        const card = document.createElement('div');
+                        card.className = 'p-5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-purple-200 transition-colors';
+                        card.innerHTML = `
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <span class="px-2.5 py-0.5 rounded-lg bg-purple-100 text-purple-800 text-xs font-bold">${escapeHtml(idea.category || 'Propuesta')}</span>
+                                <span class="text-xs text-slate-400">Buzón Vecinal</span>
+                            </div>
+                            <p class="text-slate-800 text-sm sm:text-base leading-relaxed mb-3">"${escapeHtml(idea.text)}"</p>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-semibold text-slate-500">— ${escapeHtml(idea.author || 'Vecino/a')}</span>
+                                <button type="button" class="like-idea-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-fuchsia-300 hover:text-fuchsia-700 text-xs font-bold text-slate-700 transition-colors">
+                                    👍 Apoyar (<span>${idea.likes || 0}</span>)
+                                </button>
+                            </div>
+                        `;
+                        card.querySelector('.like-idea-btn').addEventListener('click', async () => {
+                            idea.likes = (idea.likes || 0) + 1;
+                            renderIdeas();
+                            await persistIdea(idea);
+                            showToast('¡Gracias por apoyar esta idea!');
+                        });
+                        ideasListEl.appendChild(card);
+                    });
+                }
+
+                ideaForm?.addEventListener('submit', async (e) => {
                     e.preventDefault();
                     const author = document.getElementById('idea-author').value.trim();
                     const category = document.getElementById('idea-category').value;
@@ -1856,82 +1803,65 @@
                         category,
                         text,
                         likes: 1,
-                        date: new Date().toLocaleDateString('es-AR', { day: '2-digit', month: 'short' }),
                         createdAt: Date.now()
                     };
 
-                    if (!cloudReady) {
-                        ideas.unshift(newIdea);
-                        renderIdeas();
-                    }
-                    const ok = await persistIdea(newIdea);
-                    if (ok) {
-                        ideaForm.reset();
-                        showToast('¡Tu idea ya está publicada en el Muro de P.A.I.S.!');
-                    }
+                    ideas.unshift(newIdea);
+                    renderIdeas();
+                    renderAdminIdeas();
+                    updateDbCountersUI();
+                    ideaForm.reset();
+                    await persistIdea(newIdea);
+                    showToast('¡Tu idea fue publicada en el muro!');
                 });
 
                 // ---------------------------------------------------------
-                // 7. FORMULARIO "SUMATE" Y COPIADO PARA INSTAGRAM
+                // 8. FORMULARIO SUMATE + COPIAR MENSAJE PARA INSTAGRAM
                 // ---------------------------------------------------------
                 const joinForm = document.getElementById('join-form');
                 const joinSuccess = document.getElementById('join-success');
                 const generatedDm = document.getElementById('generated-dm');
                 const copyDmBtn = document.getElementById('copy-dm-btn');
 
-                joinForm.addEventListener('submit', (e) => {
+                joinForm?.addEventListener('submit', (e) => {
                     e.preventDefault();
                     const name = document.getElementById('join-name').value.trim();
                     const contact = document.getElementById('join-contact').value.trim();
                     const message = document.getElementById('join-message').value.trim();
-                    const selectedInterests = Array.from(document.querySelectorAll('input[name="interest"]:checked'))
-                        .map(cb => cb.value);
+                    const checked = Array.from(document.querySelectorAll('input[name="interest"]:checked')).map(i => i.value);
 
-                    const interestsText = selectedInterests.length > 0
-                        ? `\nMe gustaría sumarme en: ${selectedInterests.join(', ')}.`
-                        : '';
-                    const extraText = message ? `\nMensaje: ${message}` : '';
+                    const interesesTxt = checked.length ? checked.join(', ') : 'Sumarme al espacio';
+                    const dmText = `¡Hola P.A.I.S.! Soy ${name} de Arroyo Seco.\nContacto: ${contact}\nMe gustaría participar en: ${interesesTxt}.${message ? '\nMensaje: ' + message : ''}`;
 
-                    generatedDm.textContent = `¡Hola P.A.I.S.! Soy ${name} de Arroyo Seco.\nMi contacto es: ${contact}.${interestsText}${extraText}`;
+                    generatedDm.textContent = dmText;
                     joinSuccess.classList.remove('hidden');
                     joinSuccess.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                    showToast('¡Mensaje listo para copiar y enviar!');
                 });
 
-                copyDmBtn.addEventListener('click', () => {
-                    const textToCopy = generatedDm.textContent;
-                    const tempArea = document.createElement('textarea');
-                    tempArea.value = textToCopy;
-                    tempArea.setAttribute('readonly', '');
-                    tempArea.style.position = 'fixed';
-                    tempArea.style.opacity = '0';
-                    document.body.appendChild(tempArea);
-                    tempArea.select();
+                copyDmBtn?.addEventListener('click', () => {
                     try {
+                        const ta = document.createElement('textarea');
+                        ta.value = generatedDm.textContent;
+                        ta.style.position = 'fixed';
+                        ta.style.opacity = '0';
+                        document.body.appendChild(ta);
+                        ta.select();
                         document.execCommand('copy');
-                        showToast('✓ Mensaje copiado al portapapeles');
-                    } catch (err) {
+                        document.body.removeChild(ta);
+                        showToast('Mensaje copiado. ¡Ya podés pegarlo en Instagram!');
+                    } catch {
                         showToast('Seleccioná y copiá el mensaje manualmente.');
                     }
-                    document.body.removeChild(tempArea);
                 });
 
                 // ---------------------------------------------------------
-                // 8. MOTOR DEL CPANEL (PIN, PESTAÑAS, EDICIÓN E IMÁGENES)
+                // 9. CPANEL: ACCESO CON PIN, PESTAÑAS Y EDITOR COMPLETO
                 // ---------------------------------------------------------
                 const pinModal = document.getElementById('cpanel-pin-modal');
                 const pinForm = document.getElementById('cpanel-pin-form');
                 const pinInput = document.getElementById('cpanel-pin-input');
                 const pinError = document.getElementById('cpanel-pin-error');
                 const cpanelModal = document.getElementById('cpanel-modal');
-                const cpTabBtns = document.querySelectorAll('.cp-tab-btn');
-                const cpPanels = document.querySelectorAll('.cp-panel');
-
-                let tempHeroBg = '';
-                let tempLogo = '';
-                let tempFavicon = '';
-                let tempProjImage = '';
-                let pendingPortfolioImages = [];
 
                 function openPinModal() {
                     pinInput.value = '';
@@ -1946,6 +1876,60 @@
                     pinModal.classList.remove('flex');
                 }
 
+                function populateCpanelFields() {
+                    document.getElementById('cp-nav-title').value = siteConfig.navTitle || '';
+                    document.getElementById('cp-nav-sub').value = siteConfig.navSub || '';
+                    document.getElementById('cp-hero-badge').value = siteConfig.heroBadge || '';
+                    document.getElementById('cp-hero-title').value = siteConfig.heroTitle || '';
+                    document.getElementById('cp-hero-highlight').value = siteConfig.heroHighlight || '';
+                    document.getElementById('cp-hero-desc').value = siteConfig.heroDesc || '';
+                    document.getElementById('cp-hero-cta1').value = siteConfig.heroCta1 || '';
+                    document.getElementById('cp-hero-cta2').value = siteConfig.heroCta2 || '';
+                    document.getElementById('cp-ig-handle').value = siteConfig.igHandle || '';
+                    document.getElementById('cp-ig-url').value = siteConfig.igUrl || '';
+
+                    // Previews de medios
+                    const prevBg = document.getElementById('cp-preview-hero-bg');
+                    if (siteMedia.heroBg) { prevBg.src = siteMedia.heroBg; prevBg.classList.remove('hidden'); }
+                    else prevBg.classList.add('hidden');
+
+                    const prevLogo = document.getElementById('cp-preview-logo');
+                    if (siteMedia.logoImg) { prevLogo.src = siteMedia.logoImg; prevLogo.classList.remove('hidden'); }
+                    else prevLogo.classList.add('hidden');
+
+                    const prevFav = document.getElementById('cp-preview-favicon');
+                    const favStatus = document.getElementById('cp-favicon-status');
+                    if (siteMedia.faviconImg) {
+                        prevFav.src = siteMedia.faviconImg;
+                        prevFav.classList.remove('hidden');
+                        favStatus.textContent = 'Favicon personalizado';
+                    } else {
+                        prevFav.classList.add('hidden');
+                        favStatus.textContent = 'Emblema P.A.I.S.';
+                    }
+
+                    // Quiénes somos
+                    document.getElementById('cp-about-title').value = siteConfig.aboutTitle || '';
+                    document.getElementById('cp-about-sub').value = siteConfig.aboutSub || '';
+                    (siteConfig.pillars || []).forEach((p, idx) => {
+                        const t = document.getElementById(`cp-pillar-${idx}-title`);
+                        const d = document.getElementById(`cp-pillar-${idx}-desc`);
+                        if (t) t.value = p.title || '';
+                        if (d) d.value = p.desc || '';
+                    });
+
+                    // Footer
+                    document.getElementById('cp-footer-title').value = siteConfig.footerTitle || '';
+                    document.getElementById('cp-footer-sub').value = siteConfig.footerSub || '';
+                    document.getElementById('cp-footer-wa').value = siteConfig.footerWa || '';
+                    document.getElementById('cp-footer-extra').value = siteConfig.footerExtra || '';
+
+                    renderAdminProjects();
+                    renderAdminPortfolio();
+                    renderAdminIdeas();
+                    updateDbCountersUI();
+                }
+
                 function openCpanel() {
                     populateCpanelFields();
                     cpanelModal.classList.remove('hidden');
@@ -1957,20 +1941,13 @@
                     cpanelModal.classList.remove('flex');
                 }
 
-                document.getElementById('open-cpanel-footer').addEventListener('click', openPinModal);
-                document.getElementById('close-pin-modal').addEventListener('click', closePinModal);
-                document.getElementById('close-cpanel-btn').addEventListener('click', closeCpanel);
+                document.getElementById('open-cpanel-footer')?.addEventListener('click', openPinModal);
+                document.getElementById('close-pin-modal')?.addEventListener('click', closePinModal);
+                document.getElementById('close-cpanel-btn')?.addEventListener('click', closeCpanel);
 
-                pinModal.addEventListener('click', (e) => {
-                    if (e.target === pinModal) closePinModal();
-                });
-                cpanelModal.addEventListener('click', (e) => {
-                    if (e.target === cpanelModal) closeCpanel();
-                });
-
-                pinForm.addEventListener('submit', (e) => {
+                pinForm?.addEventListener('submit', (e) => {
                     e.preventDefault();
-                    if (pinInput.value.trim() === String(siteSettings.pin || '1234')) {
+                    if (pinInput.value.trim() === String(siteConfig.pin || '1234')) {
                         closePinModal();
                         openCpanel();
                     } else {
@@ -1978,185 +1955,118 @@
                     }
                 });
 
-                // Cambio de pestañas dentro del cPanel
-                cpTabBtns.forEach(btn => {
+                // Navegación entre pestañas del cPanel
+                document.querySelectorAll('.cp-tab-btn').forEach((btn) => {
                     btn.addEventListener('click', () => {
                         const target = btn.dataset.cpTab;
-                        cpTabBtns.forEach(b => {
-                            if (b === btn) {
-                                b.className = 'cp-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-purple-600 text-white whitespace-nowrap transition-colors';
-                            } else {
-                                b.className = 'cp-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap transition-colors';
-                            }
+                        document.querySelectorAll('.cp-tab-btn').forEach((b) => {
+                            const active = b === btn;
+                            b.className = active
+                                ? 'cp-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-purple-600 text-white whitespace-nowrap transition-colors'
+                                : 'cp-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 whitespace-nowrap transition-colors';
                         });
-                        cpPanels.forEach(panel => {
-                            panel.classList.toggle('hidden', panel.id !== `cp-panel-${target}`);
+                        document.querySelectorAll('.cp-panel').forEach((p) => {
+                            p.classList.toggle('hidden', p.id !== `cp-panel-${target}`);
                         });
                     });
                 });
 
-                function updateFaviconPreviewUI() {
-                    const prev = document.getElementById('cp-preview-favicon');
-                    const status = document.getElementById('cp-favicon-status');
-                    if (tempFavicon) {
-                        prev.src = tempFavicon;
-                        prev.classList.remove('hidden');
-                        status.textContent = 'Personalizado';
-                    } else {
-                        prev.src = DEFAULT_FAVICON_SVG;
-                        prev.classList.remove('hidden');
-                        status.textContent = 'Emblema P.A.I.S.';
-                    }
-                }
+                // --- TAB PORTADA: Guardar textos y subir imágenes ---
+                document.getElementById('cp-save-portada')?.addEventListener('click', async () => {
+                    siteConfig.navTitle = document.getElementById('cp-nav-title').value.trim();
+                    siteConfig.navSub = document.getElementById('cp-nav-sub').value.trim();
+                    siteConfig.heroBadge = document.getElementById('cp-hero-badge').value.trim();
+                    siteConfig.heroTitle = document.getElementById('cp-hero-title').value.trim();
+                    siteConfig.heroHighlight = document.getElementById('cp-hero-highlight').value.trim();
+                    siteConfig.heroDesc = document.getElementById('cp-hero-desc').value.trim();
+                    siteConfig.heroCta1 = document.getElementById('cp-hero-cta1').value.trim();
+                    siteConfig.heroCta2 = document.getElementById('cp-hero-cta2').value.trim();
+                    siteConfig.igHandle = document.getElementById('cp-ig-handle').value.trim();
+                    siteConfig.igUrl = document.getElementById('cp-ig-url').value.trim();
+                    applyConfigToDOM();
+                    await persistConfig();
+                    showToast('Portada guardada correctamente.');
+                });
 
-                function populateCpanelFields() {
-                    // Portada
-                    document.getElementById('cp-nav-title').value = siteSettings.navTitle;
-                    document.getElementById('cp-nav-sub').value = siteSettings.navSub;
-                    document.getElementById('cp-hero-badge').value = siteSettings.heroBadge;
-                    document.getElementById('cp-hero-title').value = siteSettings.heroTitleMain;
-                    document.getElementById('cp-hero-highlight').value = siteSettings.heroTitleHighlight;
-                    document.getElementById('cp-hero-desc').value = siteSettings.heroDesc;
-                    document.getElementById('cp-hero-cta1').value = siteSettings.heroCta1;
-                    document.getElementById('cp-hero-cta2').value = siteSettings.heroCta2;
-                    document.getElementById('cp-ig-handle').value = siteSettings.igHandle;
-                    document.getElementById('cp-ig-url').value = siteSettings.igUrl;
-
-                    tempHeroBg = siteSettings.heroBgImage || '';
-                    tempLogo = siteSettings.logoImage || '';
-                    tempFavicon = siteSettings.faviconImage || '';
-
-                    const prevBg = document.getElementById('cp-preview-hero-bg');
-                    if (tempHeroBg) {
-                        prevBg.src = tempHeroBg;
-                        prevBg.classList.remove('hidden');
-                    } else {
-                        prevBg.classList.add('hidden');
-                    }
-
-                    const prevLogo = document.getElementById('cp-preview-logo');
-                    if (tempLogo) {
-                        prevLogo.src = tempLogo;
-                        prevLogo.classList.remove('hidden');
-                    } else {
-                        prevLogo.classList.add('hidden');
-                    }
-
-                    updateFaviconPreviewUI();
-
-                    // Quiénes Somos
-                    document.getElementById('cp-about-title').value = siteSettings.aboutTitle;
-                    document.getElementById('cp-about-sub').value = siteSettings.aboutSub;
-                    siteSettings.pillars.forEach((p, idx) => {
-                        document.getElementById(`cp-pillar-${idx}-title`).value = p.title;
-                        document.getElementById(`cp-pillar-${idx}-desc`).value = p.desc;
-                    });
-
-                    // Footer
-                    document.getElementById('cp-footer-title').value = siteSettings.footerTitle;
-                    document.getElementById('cp-footer-sub').value = siteSettings.footerSub;
-                    document.getElementById('cp-footer-wa').value = siteSettings.footerWa || '';
-                    document.getElementById('cp-footer-extra').value = siteSettings.footerExtra || '';
-
-                    // Listas de administración
-                    resetProjectForm();
-                    renderAdminProjects();
-                    renderAdminPortfolio();
-                    renderAdminIdeas();
-                }
-
-                // Subida de imágenes de Portada, Logo y Favicon
-                document.getElementById('cp-upload-hero-bg').addEventListener('change', async (e) => {
+                document.getElementById('cp-upload-hero-bg')?.addEventListener('change', async (e) => {
                     const file = e.target.files?.[0];
                     if (!file) return;
                     try {
-                        tempHeroBg = await readAndCompressImage(file, 960, 'image/jpeg', 0.72);
-                        const prev = document.getElementById('cp-preview-hero-bg');
-                        prev.src = tempHeroBg;
-                        prev.classList.remove('hidden');
-                        showToast('Fondo cargado. Tocá "Guardar Portada" para aplicar.');
-                    } catch (err) {
+                        const dataUrl = await compressImageFile(file, 1280, 0.78, false);
+                        await persistMediaKey('heroBg', dataUrl);
+                        applyMediaToDOM();
+                        populateCpanelFields();
+                        showToast('Fondo de portada actualizado.');
+                    } catch {
                         showToast('No se pudo procesar la imagen.');
                     }
                 });
 
-                document.getElementById('cp-remove-hero-bg').addEventListener('click', () => {
-                    tempHeroBg = '';
-                    document.getElementById('cp-upload-hero-bg').value = '';
-                    document.getElementById('cp-preview-hero-bg').classList.add('hidden');
+                document.getElementById('cp-remove-hero-bg')?.addEventListener('click', async () => {
+                    await persistMediaKey('heroBg', '');
+                    applyMediaToDOM();
+                    populateCpanelFields();
+                    showToast('Fondo de portada eliminado.');
                 });
 
-                document.getElementById('cp-upload-logo').addEventListener('change', async (e) => {
+                document.getElementById('cp-upload-logo')?.addEventListener('change', async (e) => {
                     const file = e.target.files?.[0];
                     if (!file) return;
                     try {
-                        tempLogo = await readAndCompressImage(file, 300, 'image/png', 0.85);
-                        const prev = document.getElementById('cp-preview-logo');
-                        prev.src = tempLogo;
-                        prev.classList.remove('hidden');
-                        showToast('Logo cargado. Tocá "Guardar Portada" para aplicar.');
-                    } catch (err) {
+                        const dataUrl = await compressImageFile(file, 360, 0.85, true);
+                        await persistMediaKey('logoImg', dataUrl);
+                        applyMediaToDOM();
+                        populateCpanelFields();
+                        showToast('Logo actualizado.');
+                    } catch {
                         showToast('No se pudo procesar el logo.');
                     }
                 });
 
-                document.getElementById('cp-remove-logo').addEventListener('click', () => {
-                    tempLogo = '';
-                    document.getElementById('cp-upload-logo').value = '';
-                    document.getElementById('cp-preview-logo').classList.add('hidden');
+                document.getElementById('cp-remove-logo')?.addEventListener('click', async () => {
+                    await persistMediaKey('logoImg', '');
+                    applyMediaToDOM();
+                    populateCpanelFields();
+                    showToast('Logo restaurado al emblema P.A.I.S.');
                 });
 
-                document.getElementById('cp-upload-favicon').addEventListener('change', async (e) => {
+                document.getElementById('cp-upload-favicon')?.addEventListener('change', async (e) => {
                     const file = e.target.files?.[0];
                     if (!file) return;
                     try {
-                        tempFavicon = await readAndCompressImage(file, 128, 'image/png', 0.9);
-                        updateFaviconPreviewUI();
-                        showToast('Favicon cargado. Tocá "Guardar Portada" para aplicar.');
-                    } catch (err) {
+                        const dataUrl = await compressImageFile(file, 128, 0.9, true);
+                        await persistMediaKey('faviconImg', dataUrl);
+                        applyMediaToDOM();
+                        populateCpanelFields();
+                        showToast('Favicon de barra URL actualizado.');
+                    } catch {
                         showToast('No se pudo procesar el favicon.');
                     }
                 });
 
-                document.getElementById('cp-use-logo-as-favicon').addEventListener('click', () => {
-                    if (!tempLogo) {
-                        showToast('Primero subí una imagen en "Logo / Perfil".');
+                document.getElementById('cp-use-logo-as-favicon')?.addEventListener('click', async () => {
+                    if (!siteMedia.logoImg) {
+                        showToast('Primero subí un logo en "Logo / Perfil".');
                         return;
                     }
-                    tempFavicon = tempLogo;
-                    updateFaviconPreviewUI();
-                    showToast('Logo asignado como Favicon. Tocá "Guardar Portada".');
+                    await persistMediaKey('faviconImg', siteMedia.logoImg);
+                    applyMediaToDOM();
+                    populateCpanelFields();
+                    showToast('Logo aplicado como Favicon.');
                 });
 
-                document.getElementById('cp-remove-favicon').addEventListener('click', () => {
-                    tempFavicon = '';
-                    document.getElementById('cp-upload-favicon').value = '';
-                    updateFaviconPreviewUI();
+                document.getElementById('cp-remove-favicon')?.addEventListener('click', async () => {
+                    await persistMediaKey('faviconImg', '');
+                    applyMediaToDOM();
+                    populateCpanelFields();
+                    showToast('Favicon restaurado.');
                 });
 
-                // Guardar Portada
-                document.getElementById('cp-save-portada').addEventListener('click', async () => {
-                    siteSettings.navTitle = document.getElementById('cp-nav-title').value.trim() || 'P.A.I.S.';
-                    siteSettings.navSub = document.getElementById('cp-nav-sub').value.trim();
-                    siteSettings.heroBadge = document.getElementById('cp-hero-badge').value.trim();
-                    siteSettings.heroTitleMain = document.getElementById('cp-hero-title').value.trim();
-                    siteSettings.heroTitleHighlight = document.getElementById('cp-hero-highlight').value.trim();
-                    siteSettings.heroDesc = document.getElementById('cp-hero-desc').value.trim();
-                    siteSettings.heroCta1 = document.getElementById('cp-hero-cta1').value.trim();
-                    siteSettings.heroCta2 = document.getElementById('cp-hero-cta2').value.trim();
-                    siteSettings.igHandle = document.getElementById('cp-ig-handle').value.trim() || '@proyectop.a.i.s';
-                    siteSettings.igUrl = document.getElementById('cp-ig-url').value.trim() || 'https://www.instagram.com/proyectop.a.i.s';
-                    siteSettings.heroBgImage = tempHeroBg;
-                    siteSettings.logoImage = tempLogo;
-                    siteSettings.faviconImage = tempFavicon;
+                // --- TAB PROYECTOS: CRUD completo con imagen ---
+                let tempProjectImage = '';
+                const projImgPreview = document.getElementById('cp-proj-image-preview');
+                const projRemoveImgBtn = document.getElementById('cp-proj-remove-image');
 
-                    applySiteConfigToDOM();
-                    if (await persistSiteSettings()) {
-                        showToast('✓ Portada y Favicon guardados en la nube');
-                    }
-                });
-
-                // Gestión de Proyectos / Actividades en cPanel
                 function resetProjectForm() {
                     document.getElementById('cp-proj-id').value = '';
                     document.getElementById('cp-proj-title').value = '';
@@ -2167,435 +2077,347 @@
                     document.getElementById('cp-proj-short').value = '';
                     document.getElementById('cp-proj-full').value = '';
                     document.getElementById('cp-proj-image-input').value = '';
-                    tempProjImage = '';
-                    document.getElementById('cp-proj-image-preview').classList.add('hidden');
-                    document.getElementById('cp-proj-remove-image').classList.add('hidden');
+                    tempProjectImage = '';
+                    projImgPreview.classList.add('hidden');
+                    projRemoveImgBtn.classList.add('hidden');
                     document.getElementById('cp-proj-form-title').textContent = '+ Agregar Nuevo Proyecto / Actividad';
                     document.getElementById('cp-proj-cancel-edit').classList.add('hidden');
                 }
 
-                document.getElementById('cp-proj-cancel-edit').addEventListener('click', resetProjectForm);
+                document.getElementById('cp-proj-cancel-edit')?.addEventListener('click', resetProjectForm);
 
-                document.getElementById('cp-proj-image-input').addEventListener('change', async (e) => {
+                document.getElementById('cp-proj-image-input')?.addEventListener('change', async (e) => {
                     const file = e.target.files?.[0];
                     if (!file) return;
                     try {
-                        tempProjImage = await readAndCompressImage(file, 820, 'image/jpeg', 0.74);
-                        const prev = document.getElementById('cp-proj-image-preview');
-                        prev.src = tempProjImage;
-                        prev.classList.remove('hidden');
-                        document.getElementById('cp-proj-remove-image').classList.remove('hidden');
-                    } catch (err) {
-                        showToast('No se pudo procesar la foto del proyecto.');
+                        tempProjectImage = await compressImageFile(file, 900, 0.78, false);
+                        projImgPreview.src = tempProjectImage;
+                        projImgPreview.classList.remove('hidden');
+                        projRemoveImgBtn.classList.remove('hidden');
+                    } catch {
+                        showToast('No se pudo cargar la imagen del proyecto.');
                     }
                 });
 
-                document.getElementById('cp-proj-remove-image').addEventListener('click', () => {
-                    tempProjImage = '';
+                projRemoveImgBtn?.addEventListener('click', () => {
+                    tempProjectImage = '';
+                    projImgPreview.classList.add('hidden');
+                    projRemoveImgBtn.classList.add('hidden');
                     document.getElementById('cp-proj-image-input').value = '';
-                    document.getElementById('cp-proj-image-preview').classList.add('hidden');
-                    document.getElementById('cp-proj-remove-image').classList.add('hidden');
                 });
 
-                document.getElementById('cp-save-project-btn').addEventListener('click', async () => {
-                    const id = document.getElementById('cp-proj-id').value;
+                document.getElementById('cp-save-project-btn')?.addEventListener('click', async () => {
+                    const id = document.getElementById('cp-proj-id').value || ('act-' + Date.now());
                     const title = document.getElementById('cp-proj-title').value.trim();
-                    const category = document.getElementById('cp-proj-category').value;
-                    const tag = document.getElementById('cp-proj-tag').value.trim() || 'Actividad';
-                    const meta = document.getElementById('cp-proj-meta').value.trim() || 'Arroyo Seco';
-                    const icon = document.getElementById('cp-proj-icon').value.trim() || '✨';
-                    const short = document.getElementById('cp-proj-short').value.trim();
-                    const full = document.getElementById('cp-proj-full').value.trim() || short;
-
-                    if (!title || !short) {
-                        showToast('Completá al menos el título y el resumen corto.');
+                    if (!title) {
+                        showToast('Escribí un título para el proyecto.');
                         return;
                     }
-
-                    const gradients = {
-                        talleres: 'from-rose-600 to-amber-500',
-                        encuentros: 'from-indigo-600 to-sky-500',
-                        participacion: 'from-purple-700 to-fuchsia-600'
+                    const item = {
+                        id,
+                        title,
+                        category: document.getElementById('cp-proj-category').value,
+                        tag: document.getElementById('cp-proj-tag').value.trim() || 'Actividad',
+                        meta: document.getElementById('cp-proj-meta').value.trim() || 'Arroyo Seco',
+                        icon: document.getElementById('cp-proj-icon').value.trim() || '✨',
+                        gradient: 'from-purple-700 to-fuchsia-600',
+                        short: document.getElementById('cp-proj-short').value.trim(),
+                        full: document.getElementById('cp-proj-full').value.trim() || document.getElementById('cp-proj-short').value.trim(),
+                        image: tempProjectImage
                     };
 
-                    let actObj;
-                    if (id) {
-                        const existing = activities.find(a => a.id === id);
-                        actObj = {
-                            ...(existing || {}),
-                            id,
-                            title, category, tag, meta, icon, short, full,
-                            gradient: gradients[category] || 'from-purple-700 to-fuchsia-600',
-                            image: tempProjImage,
-                            createdAt: existing?.createdAt || Date.now()
-                        };
-                        if (!cloudReady) {
-                            const idx = activities.findIndex(a => a.id === id);
-                            if (idx !== -1) activities[idx] = actObj;
-                        }
-                    } else {
-                        actObj = {
-                            id: 'act-' + Date.now(),
-                            title, category, tag, meta, icon, short, full,
-                            gradient: gradients[category] || 'from-purple-700 to-fuchsia-600',
-                            image: tempProjImage,
-                            createdAt: Date.now()
-                        };
-                        if (!cloudReady) activities.unshift(actObj);
-                    }
+                    const idx = activities.findIndex(a => a.id === id);
+                    if (idx >= 0) activities[idx] = item;
+                    else activities.unshift(item);
 
-                    if (await persistActivity(actObj)) {
-                        resetProjectForm();
-                        renderActivities(activeFilter);
-                        renderAdminProjects();
-                        showToast('✓ Proyecto guardado en la nube');
-                    }
+                    renderActivities();
+                    renderAdminProjects();
+                    updateDbCountersUI();
+                    resetProjectForm();
+                    await persistActivity(item);
+                    showToast('Proyecto guardado correctamente.');
                 });
 
                 function renderAdminProjects() {
-                    const listEl = document.getElementById('cp-projects-list');
-                    if (!activities.length) {
-                        listEl.innerHTML = '<p class="col-span-full text-xs text-slate-400">No hay proyectos cargados.</p>';
-                        return;
-                    }
-
-                    listEl.innerHTML = activities.map(act => `
-                        <div class="p-3.5 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-between gap-3">
+                    const container = document.getElementById('cp-projects-list');
+                    if (!container) return;
+                    container.innerHTML = '';
+                    activities.forEach((item) => {
+                        const row = document.createElement('div');
+                        row.className = 'p-3 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-between gap-3';
+                        row.innerHTML = `
                             <div class="flex items-center gap-3 min-w-0">
-                                ${act.image
-                                    ? `<img src="${escapeHtml(act.image)}" alt="" class="w-11 h-11 rounded-xl object-cover shrink-0 border border-slate-600">`
-                                    : `<div class="w-11 h-11 rounded-xl bg-gradient-to-br ${escapeHtml(act.gradient || 'from-purple-700 to-fuchsia-600')} flex items-center justify-center text-lg shrink-0">${escapeHtml(act.icon || '✨')}</div>`
-                                }
+                                ${item.image
+                                    ? `<img src="${item.image}" class="w-11 h-11 rounded-lg object-cover shrink-0 border border-slate-600">`
+                                    : `<div class="w-11 h-11 rounded-lg bg-purple-600/30 flex items-center justify-center text-lg shrink-0">${escapeHtml(item.icon || '✨')}</div>`}
                                 <div class="min-w-0">
-                                    <p class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(act.title)}</p>
-                                    <p class="text-[11px] text-slate-400 truncate">${escapeHtml(act.tag)} • ${escapeHtml(act.meta)}</p>
+                                    <p class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(item.title)}</p>
+                                    <p class="text-[11px] text-slate-400 truncate">${escapeHtml(item.tag)} • ${escapeHtml(item.meta)}</p>
                                 </div>
                             </div>
                             <div class="flex items-center gap-1.5 shrink-0">
-                                <button type="button" data-edit-proj="${escapeHtml(act.id)}" class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-sky-300 text-xs font-bold">Editar</button>
-                                <button type="button" data-del-proj="${escapeHtml(act.id)}" class="px-2.5 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 text-xs font-bold">✕</button>
+                                <button type="button" class="edit-proj-btn px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold text-sky-300">Editar</button>
+                                <button type="button" class="del-proj-btn px-2.5 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/40 text-xs font-semibold text-rose-300">Borrar</button>
                             </div>
-                        </div>
-                    `).join('');
-
-                    listEl.querySelectorAll('[data-edit-proj]').forEach(btn => {
-                        btn.addEventListener('click', () => {
-                            const act = activities.find(a => a.id === btn.dataset.editProj);
-                            if (!act) return;
-                            document.getElementById('cp-proj-id').value = act.id;
-                            document.getElementById('cp-proj-title').value = act.title;
-                            document.getElementById('cp-proj-category').value = act.category;
-                            document.getElementById('cp-proj-tag').value = act.tag;
-                            document.getElementById('cp-proj-meta').value = act.meta;
-                            document.getElementById('cp-proj-icon').value = act.icon || '✨';
-                            document.getElementById('cp-proj-short').value = act.short;
-                            document.getElementById('cp-proj-full').value = act.full || '';
-                            tempProjImage = act.image || '';
-                            const prev = document.getElementById('cp-proj-image-preview');
-                            const rem = document.getElementById('cp-proj-remove-image');
-                            if (tempProjImage) {
-                                prev.src = tempProjImage;
-                                prev.classList.remove('hidden');
-                                rem.classList.remove('hidden');
+                        `;
+                        row.querySelector('.edit-proj-btn').addEventListener('click', () => {
+                            document.getElementById('cp-proj-id').value = item.id;
+                            document.getElementById('cp-proj-title').value = item.title || '';
+                            document.getElementById('cp-proj-category').value = item.category || 'talleres';
+                            document.getElementById('cp-proj-tag').value = item.tag || '';
+                            document.getElementById('cp-proj-meta').value = item.meta || '';
+                            document.getElementById('cp-proj-icon').value = item.icon || '✨';
+                            document.getElementById('cp-proj-short').value = item.short || '';
+                            document.getElementById('cp-proj-full').value = item.full || '';
+                            tempProjectImage = item.image || '';
+                            if (tempProjectImage) {
+                                projImgPreview.src = tempProjectImage;
+                                projImgPreview.classList.remove('hidden');
+                                projRemoveImgBtn.classList.remove('hidden');
                             } else {
-                                prev.classList.add('hidden');
-                                rem.classList.add('hidden');
+                                projImgPreview.classList.add('hidden');
+                                projRemoveImgBtn.classList.add('hidden');
                             }
-                            document.getElementById('cp-proj-form-title').textContent = '✎ Editando Proyecto';
+                            document.getElementById('cp-proj-form-title').textContent = '✏️ Editando Proyecto';
                             document.getElementById('cp-proj-cancel-edit').classList.remove('hidden');
                         });
-                    });
-
-                    listEl.querySelectorAll('[data-del-proj]').forEach(btn => {
-                        btn.addEventListener('click', async () => {
-                            const delId = btn.dataset.delProj;
-                            if (!cloudReady) activities = activities.filter(a => a.id !== delId);
-                            if (await removeActivityCloud(delId)) {
-                                renderActivities(activeFilter);
-                                renderAdminProjects();
-                                showToast('Proyecto eliminado');
-                            }
+                        row.querySelector('.del-proj-btn').addEventListener('click', async () => {
+                            activities = activities.filter(a => a.id !== item.id);
+                            renderActivities();
+                            renderAdminProjects();
+                            updateDbCountersUI();
+                            await removeActivityFromDb(item.id);
+                            showToast('Proyecto eliminado.');
                         });
+                        container.appendChild(row);
                     });
                 }
 
-                // Gestión del Portafolio de Fotos en cPanel
-                const cpPhotoFileInput = document.getElementById('cp-photo-file-input');
-                const cpPhotoPreviews = document.getElementById('cp-photo-previews');
+                // --- TAB PORTAFOLIO: Subida múltiple desde archivo ---
+                let pendingPortfolioImages = [];
+                const photoFileInput = document.getElementById('cp-photo-file-input');
+                const photoPreviews = document.getElementById('cp-photo-previews');
 
-                cpPhotoFileInput.addEventListener('change', async (e) => {
+                photoFileInput?.addEventListener('change', async (e) => {
                     const files = Array.from(e.target.files || []);
                     pendingPortfolioImages = [];
-                    cpPhotoPreviews.innerHTML = '';
-
-                    if (files.length === 0) {
-                        cpPhotoPreviews.classList.add('hidden');
+                    photoPreviews.innerHTML = '';
+                    if (!files.length) {
+                        photoPreviews.classList.add('hidden');
                         return;
                     }
-
                     for (const file of files) {
                         try {
-                            const compressed = await readAndCompressImage(file, 880, 'image/jpeg', 0.74);
-                            const baseName = file.name.replace(/\.[^/.]+$/, '').replace(/[-_]+/g, ' ');
-                            pendingPortfolioImages.push({ dataUrl: compressed, defaultTitle: baseName });
-                            const thumb = document.createElement('img');
-                            thumb.src = compressed;
-                            thumb.className = 'w-14 h-14 object-cover rounded-xl border border-slate-600';
-                            cpPhotoPreviews.appendChild(thumb);
-                        } catch (err) {
-                            showToast(`No se pudo procesar ${file.name}`);
+                            const dataUrl = await compressImageFile(file, 1000, 0.78, false);
+                            pendingPortfolioImages.push({ name: file.name, dataUrl });
+                            const img = document.createElement('img');
+                            img.src = dataUrl;
+                            img.className = 'w-14 h-14 rounded-lg object-cover border border-slate-600';
+                            photoPreviews.appendChild(img);
+                        } catch {
+                            // Ignorar archivo inválido
                         }
                     }
-
-                    if (pendingPortfolioImages.length > 0) {
-                        cpPhotoPreviews.classList.remove('hidden');
-                        showToast(`${pendingPortfolioImages.length} foto(s) lista(s) para subir.`);
-                    }
+                    photoPreviews.classList.toggle('hidden', pendingPortfolioImages.length === 0);
                 });
 
-                document.getElementById('cp-save-photo-btn').addEventListener('click', async () => {
-                    if (pendingPortfolioImages.length === 0) {
-                        showToast('Primero seleccioná al menos una imagen desde tus archivos.');
+                document.getElementById('cp-save-photo-btn')?.addEventListener('click', async () => {
+                    if (!pendingPortfolioImages.length) {
+                        showToast('Elegí al menos una foto desde tus archivos.');
                         return;
                     }
-
-                    const customTitle = document.getElementById('cp-photo-title').value.trim();
+                    const baseTitle = document.getElementById('cp-photo-title').value.trim();
                     const category = document.getElementById('cp-photo-category').value;
                     const caption = document.getElementById('cp-photo-caption').value.trim();
 
-                    const now = Date.now();
-                    let allOk = true;
-
-                    for (let idx = 0; idx < pendingPortfolioImages.length; idx++) {
-                        const item = pendingPortfolioImages[idx];
+                    for (let i = 0; i < pendingPortfolioImages.length; i++) {
+                        const item = pendingPortfolioImages[i];
                         const photoObj = {
-                            id: 'pho-' + now + '-' + idx,
-                            title: customTitle || item.defaultTitle || 'Proyecto P.A.I.S.',
+                            id: `pho-${Date.now()}-${i}`,
+                            title: baseTitle || item.name.replace(/\.[^/.]+$/, ''),
                             category,
                             caption,
                             image: item.dataUrl,
-                            createdAt: now + idx
+                            createdAt: Date.now() + i
                         };
-                        if (!cloudReady) portfolio.unshift(photoObj);
-                        const ok = await persistPhoto(photoObj);
-                        if (!ok) allOk = false;
+                        portfolioPhotos.unshift(photoObj);
+                        await persistPhoto(photoObj);
                     }
 
-                    if (allOk) {
-                        pendingPortfolioImages = [];
-                        cpPhotoFileInput.value = '';
-                        cpPhotoPreviews.innerHTML = '';
-                        cpPhotoPreviews.classList.add('hidden');
-                        document.getElementById('cp-photo-title').value = '';
-                        document.getElementById('cp-photo-caption').value = '';
-                        renderPortfolio(activePortfolioFilter);
-                        renderAdminPortfolio();
-                        showToast('✓ Foto(s) guardada(s) en la nube');
-                    }
+                    pendingPortfolioImages = [];
+                    photoFileInput.value = '';
+                    photoPreviews.innerHTML = '';
+                    photoPreviews.classList.add('hidden');
+                    document.getElementById('cp-photo-title').value = '';
+                    document.getElementById('cp-photo-caption').value = '';
+
+                    renderPortfolio();
+                    renderAdminPortfolio();
+                    updateDbCountersUI();
+                    showToast('Foto(s) agregada(s) al portafolio.');
                 });
 
                 function renderAdminPortfolio() {
-                    const listEl = document.getElementById('cp-portfolio-list');
+                    const list = document.getElementById('cp-portfolio-list');
                     const countEl = document.getElementById('cp-portfolio-count');
-                    const list = Array.isArray(portfolio) ? portfolio : [];
-                    countEl.textContent = `${list.length} ${list.length === 1 ? 'foto' : 'fotos'}`;
-
-                    if (list.length === 0) {
-                        listEl.innerHTML = '<p class="col-span-full text-xs text-slate-400">No hay fotos en el portafolio.</p>';
-                        return;
-                    }
-
-                    listEl.innerHTML = list.map(photo => `
-                        <div class="relative group rounded-2xl overflow-hidden bg-slate-800 border border-slate-700 aspect-square">
-                            <img src="${escapeHtml(photo.image)}" alt="${escapeHtml(photo.title)}"
-                                onerror="this.src='https://placehold.co/400x400/2e1065/ffffff?text=P.A.I.S.'"
-                                class="w-full h-full object-cover">
-                            <div class="absolute inset-x-0 bottom-0 bg-slate-950/85 p-2 flex items-center justify-between gap-1">
-                                <span class="text-[10px] font-semibold text-white truncate">${escapeHtml(photo.title || 'Foto')}</span>
-                                <button type="button" data-del-photo="${escapeHtml(photo.id)}" class="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-bold shrink-0">✕</button>
+                    if (countEl) countEl.textContent = `${portfolioPhotos.length} fotos`;
+                    if (!list) return;
+                    list.innerHTML = '';
+                    portfolioPhotos.forEach((photo) => {
+                        const card = document.createElement('div');
+                        card.className = 'relative group rounded-xl overflow-hidden bg-slate-800 border border-slate-700 aspect-square';
+                        card.innerHTML = `
+                            <img src="${photo.image}" alt="${escapeHtml(photo.title)}" class="w-full h-full object-cover">
+                            <div class="absolute inset-x-0 bottom-0 bg-slate-950/80 p-2 flex items-center justify-between gap-1">
+                                <span class="text-[10px] text-white font-semibold truncate">${escapeHtml(photo.title || photo.category)}</span>
+                                <button type="button" class="del-photo-btn px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold">✕</button>
                             </div>
-                        </div>
-                    `).join('');
-
-                    listEl.querySelectorAll('[data-del-photo]').forEach(btn => {
-                        btn.addEventListener('click', async () => {
-                            const delId = btn.dataset.delPhoto;
-                            if (!cloudReady) portfolio = portfolio.filter(p => p.id !== delId);
-                            if (await removePhotoCloud(delId)) {
-                                renderPortfolio(activePortfolioFilter);
-                                renderAdminPortfolio();
-                                showToast('Foto eliminada del portafolio');
-                            }
+                        `;
+                        card.querySelector('.del-photo-btn').addEventListener('click', async () => {
+                            portfolioPhotos = portfolioPhotos.filter(p => p.id !== photo.id);
+                            renderPortfolio();
+                            renderAdminPortfolio();
+                            updateDbCountersUI();
+                            await removePhotoFromDb(photo.id);
+                            showToast('Foto eliminada del portafolio.');
                         });
+                        list.appendChild(card);
                     });
                 }
 
-                // Guardar Quiénes Somos
-                document.getElementById('cp-save-about').addEventListener('click', async () => {
-                    siteSettings.aboutTitle = document.getElementById('cp-about-title').value.trim();
-                    siteSettings.aboutSub = document.getElementById('cp-about-sub').value.trim();
-                    siteSettings.pillars = [0, 1, 2].map(idx => ({
+                // --- TAB QUIÉNES SOMOS ---
+                document.getElementById('cp-save-about')?.addEventListener('click', async () => {
+                    siteConfig.aboutTitle = document.getElementById('cp-about-title').value.trim();
+                    siteConfig.aboutSub = document.getElementById('cp-about-sub').value.trim();
+                    siteConfig.pillars = [0, 1, 2].map((idx) => ({
                         title: document.getElementById(`cp-pillar-${idx}-title`).value.trim(),
                         desc: document.getElementById(`cp-pillar-${idx}-desc`).value.trim()
                     }));
-
-                    applySiteConfigToDOM();
-                    if (await persistSiteSettings()) {
-                        showToast('✓ Sección Quiénes Somos guardada en la nube');
-                    }
+                    applyConfigToDOM();
+                    await persistConfig();
+                    showToast('Sección "Quiénes Somos" guardada.');
                 });
 
-                // Guardar Pie de Página
-                document.getElementById('cp-save-footer').addEventListener('click', async () => {
-                    siteSettings.footerTitle = document.getElementById('cp-footer-title').value.trim();
-                    siteSettings.footerSub = document.getElementById('cp-footer-sub').value.trim();
-                    siteSettings.footerWa = document.getElementById('cp-footer-wa').value.trim();
-                    siteSettings.footerExtra = document.getElementById('cp-footer-extra').value.trim();
-
-                    applySiteConfigToDOM();
-                    if (await persistSiteSettings()) {
-                        showToast('✓ Pie de página y WhatsApp actualizados en la nube');
-                    }
+                // --- TAB PIE DE PÁGINA ---
+                document.getElementById('cp-save-footer')?.addEventListener('click', async () => {
+                    siteConfig.footerTitle = document.getElementById('cp-footer-title').value.trim();
+                    siteConfig.footerSub = document.getElementById('cp-footer-sub').value.trim();
+                    siteConfig.footerWa = document.getElementById('cp-footer-wa').value.trim();
+                    siteConfig.footerExtra = document.getElementById('cp-footer-extra').value.trim();
+                    applyConfigToDOM();
+                    await persistConfig();
+                    showToast('Pie de página y WhatsApp actualizados.');
                 });
 
-                // Moderación de Ideas en cPanel
+                // --- TAB SISTEMA: Moderación, PIN, Backup y Reset ---
                 function renderAdminIdeas() {
-                    const listEl = document.getElementById('cp-ideas-admin-list');
+                    const list = document.getElementById('cp-ideas-admin-list');
+                    if (!list) return;
                     if (!ideas.length) {
-                        listEl.innerHTML = '<p class="text-xs text-slate-400">No hay ideas publicadas en el muro.</p>';
+                        list.innerHTML = `<p class="text-xs text-slate-400">No hay ideas en el muro.</p>`;
                         return;
                     }
-                    listEl.innerHTML = ideas.map(item => `
-                        <div class="p-3 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-between gap-3">
+                    list.innerHTML = '';
+                    ideas.forEach((idea) => {
+                        const row = document.createElement('div');
+                        row.className = 'p-3 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-between gap-3';
+                        row.innerHTML = `
                             <div class="min-w-0">
-                                <p class="text-xs font-bold text-sky-300">${escapeHtml(item.author)} • <span class="text-slate-400 font-normal">${escapeHtml(item.category)}</span></p>
-                                <p class="text-xs text-slate-200 truncate">${escapeHtml(item.text)}</p>
+                                <p class="text-xs text-white truncate">"${escapeHtml(idea.text)}"</p>
+                                <p class="text-[11px] text-slate-400">${escapeHtml(idea.author)} • ${escapeHtml(idea.category)} • 👍 ${idea.likes || 0}</p>
                             </div>
-                            <button type="button" data-del-idea="${escapeHtml(item.id)}" class="px-2.5 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 text-xs font-bold shrink-0">Eliminar</button>
-                        </div>
-                    `).join('');
-
-                    listEl.querySelectorAll('[data-del-idea]').forEach(btn => {
-                        btn.addEventListener('click', async () => {
-                            const delId = btn.dataset.delIdea;
-                            if (!cloudReady) ideas = ideas.filter(i => i.id !== delId);
-                            if (await removeIdeaCloud(delId)) {
-                                renderIdeas();
-                                renderAdminIdeas();
-                                showToast('Idea eliminada del muro');
-                            }
+                            <button type="button" class="del-idea-btn px-2.5 py-1 rounded-lg bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 text-xs font-bold shrink-0">Eliminar</button>
+                        `;
+                        row.querySelector('.del-idea-btn').addEventListener('click', async () => {
+                            ideas = ideas.filter(i => i.id !== idea.id);
+                            renderIdeas();
+                            renderAdminIdeas();
+                            updateDbCountersUI();
+                            await removeIdeaFromDb(idea.id);
+                            showToast('Idea eliminada del muro.');
                         });
+                        list.appendChild(row);
                     });
                 }
 
-                // Cambiar PIN
-                document.getElementById('cp-save-pin-btn').addEventListener('click', async () => {
+                document.getElementById('cp-force-sync-btn')?.addEventListener('click', syncAllToCloud);
+
+                document.getElementById('cp-save-pin-btn')?.addEventListener('click', async () => {
                     const newPin = document.getElementById('cp-new-pin').value.trim();
                     if (newPin.length < 4) {
                         showToast('El PIN debe tener al menos 4 caracteres.');
                         return;
                     }
-                    siteSettings.pin = newPin;
-                    if (await persistSiteSettings()) {
-                        document.getElementById('cp-new-pin').value = '';
-                        showToast('✓ PIN actualizado en la nube');
-                    }
+                    siteConfig.pin = newPin;
+                    document.getElementById('cp-new-pin').value = '';
+                    await persistConfig();
+                    showToast('PIN actualizado correctamente.');
                 });
 
-                // Exportar e Importar Backup JSON
-                document.getElementById('cp-export-json').addEventListener('click', () => {
-                    try {
-                        const backup = {
-                            siteConfig: { ...siteSettings, activities, portfolio },
-                            ideas,
-                            exportedAt: new Date().toISOString()
-                        };
-                        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
-                        const url = URL.createObjectURL(blob);
-                        const a = document.createElement('a');
-                        a.href = url;
-                        a.download = 'backup_proyecto_pais.json';
-                        document.body.appendChild(a);
-                        a.click();
-                        document.body.removeChild(a);
-                        setTimeout(() => URL.revokeObjectURL(url), 1000);
-                        showToast('✓ Copia de seguridad descargada');
-                    } catch (err) {
-                        showToast('No se pudo exportar la copia de seguridad.');
-                    }
+                document.getElementById('cp-export-json')?.addEventListener('click', () => {
+                    const backup = { config: siteConfig, media: siteMedia, activities, portfolio: portfolioPhotos, ideas };
+                    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'backup_proyecto_pais.json';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    setTimeout(() => URL.revokeObjectURL(url), 1000);
+                    showToast('Copia de seguridad descargada.');
                 });
 
-                document.getElementById('cp-import-json').addEventListener('change', (e) => {
+                document.getElementById('cp-import-json')?.addEventListener('change', (e) => {
                     const file = e.target.files?.[0];
                     if (!file) return;
                     const reader = new FileReader();
                     reader.onload = async (ev) => {
                         try {
-                            const parsed = JSON.parse(ev.target.result);
-                            if (parsed.siteConfig) {
-                                const { activities: importedActs, portfolio: importedPhotos, ...restSettings } = parsed.siteConfig;
-                                siteSettings = { ...cloneObj(defaultSiteSettings), ...restSettings, initialized: true };
-                                await persistSiteSettings();
-
-                                if (Array.isArray(importedActs)) {
-                                    for (const oldA of activities) await removeActivityCloud(oldA.id);
-                                    activities = importedActs;
-                                    for (const a of importedActs) await persistActivity(a);
-                                }
-                                if (Array.isArray(importedPhotos)) {
-                                    for (const oldP of portfolio) await removePhotoCloud(oldP.id);
-                                    portfolio = importedPhotos;
-                                    for (const p of importedPhotos) await persistPhoto(p);
-                                }
-                            }
-                            if (Array.isArray(parsed.ideas)) {
-                                for (const oldI of ideas) await removeIdeaCloud(oldI.id);
-                                ideas = parsed.ideas;
-                                for (const i of parsed.ideas) await persistIdea(i);
-                            }
-                            applySiteConfigToDOM();
+                            const data = JSON.parse(ev.target.result);
+                            if (data.config) siteConfig = { ...DEFAULT_CONFIG, ...data.config };
+                            if (data.media) siteMedia = { ...DEFAULT_MEDIA, ...data.media };
+                            if (Array.isArray(data.activities)) activities = data.activities;
+                            if (Array.isArray(data.portfolio)) portfolioPhotos = data.portfolio;
+                            if (Array.isArray(data.ideas)) ideas = data.ideas;
+                            applyConfigToDOM();
+                            applyMediaToDOM();
+                            renderActivities();
+                            renderPortfolio();
                             renderIdeas();
                             populateCpanelFields();
-                            showToast('✓ Backup restaurado y sincronizado en la nube');
-                        } catch (err) {
-                            showToast('El archivo JSON no es válido.');
+                            await syncAllToCloud();
+                            showToast('Copia de seguridad restaurada.');
+                        } catch {
+                            showToast('Archivo de respaldo inválido.');
                         }
                     };
                     reader.readAsText(file);
-                    e.target.value = '';
                 });
 
-                // Restaurar configuración original (confirmación inline sin confirm())
                 const resetConfirmBox = document.getElementById('cp-reset-confirm-box');
-                document.getElementById('cp-reset-all').addEventListener('click', () => {
+                document.getElementById('cp-reset-all')?.addEventListener('click', () => {
                     resetConfirmBox.classList.remove('hidden');
                 });
-                document.getElementById('cp-reset-no').addEventListener('click', () => {
+                document.getElementById('cp-reset-no')?.addEventListener('click', () => {
                     resetConfirmBox.classList.add('hidden');
                 });
-                document.getElementById('cp-reset-yes').addEventListener('click', async () => {
-                    const oldActs = [...activities];
-                    const oldPhotos = [...portfolio];
-                    const oldIdeas = [...ideas];
-
-                    siteSettings = cloneObj(defaultSiteSettings);
-                    activities = cloneObj(defaultActivities);
-                    portfolio = cloneObj(defaultPortfolio);
-                    ideas = cloneObj(defaultIdeas);
-
-                    await persistSiteSettings();
-                    for (const a of oldActs) await removeActivityCloud(a.id);
-                    for (const a of defaultActivities) await persistActivity(a);
-                    for (const p of oldPhotos) await removePhotoCloud(p.id);
-                    for (const p of defaultPortfolio) await persistPhoto(p);
-                    for (const i of oldIdeas) await removeIdeaCloud(i.id);
-                    for (const i of defaultIdeas) await persistIdea(i);
-
+                document.getElementById('cp-reset-yes')?.addEventListener('click', async () => {
+                    siteConfig = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+                    siteMedia = JSON.parse(JSON.stringify(DEFAULT_MEDIA));
+                    activities = JSON.parse(JSON.stringify(DEFAULT_ACTIVITIES));
+                    portfolioPhotos = JSON.parse(JSON.stringify(DEFAULT_PORTFOLIO));
+                    ideas = JSON.parse(JSON.stringify(DEFAULT_IDEAS));
+                    localStorage.removeItem(LOCAL_STORAGE_KEY);
                     resetConfirmBox.classList.add('hidden');
-                    applySiteConfigToDOM();
+                    applyConfigToDOM();
+                    applyMediaToDOM();
+                    renderActivities();
+                    renderPortfolio();
                     renderIdeas();
                     populateCpanelFields();
-                    showToast('↺ Sitio restaurado a su estado original en la nube');
+                    await syncAllToCloud();
+                    showToast('Sitio restaurado a su estado original.');
                 });
 
                 // Cerrar modales con tecla Escape
@@ -2604,18 +2426,21 @@
                         closeActivityModal();
                         closeLightbox();
                         closePinModal();
-                        closeCpanel();
                     }
                 });
 
                 // ---------------------------------------------------------
-                // 9. INICIALIZACIÓN Y ARRANQUE DE SINCRONIZACIÓN
+                // 10. INICIALIZACIÓN DE LA PÁGINA
                 // ---------------------------------------------------------
-                applySiteConfigToDOM();
+                applyConfigToDOM();
+                applyMediaToDOM();
+                renderActivities();
+                renderPortfolio();
                 renderIdeas();
+                updateDbCountersUI();
                 initCloudSync();
             } catch (err) {
-                console.error('Error al inicializar Proyecto P.A.I.S.:', err);
+                console.error('Error inicializando Proyecto P.A.I.S.:', err);
             }
         });
     </script>
