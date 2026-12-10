@@ -361,17 +361,20 @@
                             Publicar en el Muro de Ideas
                         </button>
                     </form>
-                </div>
 
-                <!-- Muro de Ideas Vecinales -->
-                <div class="lg:col-span-7">
-                    <div class="flex items-center justify-between mb-5">
-                        <h3 class="text-xl font-bold text-slate-900">Muro de Ideas Recientes</h3>
-                        <span id="ideas-count" class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold">0 ideas</span>
-                    </div>
-
-                    <div id="ideas-list" class="space-y-4">
-                        <!-- Las ideas se renderizan aquí dinámicamente -->
+                    <!-- Aviso de publicación + botón directo de notificación por WhatsApp -->
+                    <div id="idea-wa-notice" class="hidden mt-4 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 animate-fade-scale">
+                        <div class="flex items-start justify-between gap-2 mb-2">
+                            <p class="text-xs sm:text-sm font-bold text-emerald-800">¡Idea publicada en el muro!</p>
+                            <button id="close-idea-wa-notice" type="button" class="text-emerald-700 hover:text-emerald-900 text-xs font-bold px-1.5">✕</button>
+                        </div>
+                        <p class="text-xs text-emerald-700 mb-3">
+                            Si WhatsApp no se abrió automáticamente, tocá el botón para enviar el aviso al equipo de P.A.I.S.:
+                        </p>
+                        <a id="idea-wa-link" href="#" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm shadow-sm transition-colors">
+                            <span>📲</span> Notificar por WhatsApp a P.A.I.S.
+                        </a>
                     </div>
                 </div>
 
@@ -519,13 +522,12 @@
                 <button id="close-pin-modal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">✕</button>
             </div>
             <p class="text-xs sm:text-sm text-slate-300 mb-4">
-                Ingresá el PIN para editar portada, proyectos, imágenes y pie de página.
-                <span class="block mt-1 text-sky-400 font-semibold">PIN inicial por defecto: 1234</span>
+                Ingresá tu clave de administrador para editar portada, proyectos, imágenes y pie de página.
             </p>
             <form id="cpanel-pin-form" class="space-y-3">
-                <input type="password" id="cpanel-pin-input" inputmode="numeric" placeholder="Ingresá el PIN (ej: 1234)" required
+                <input type="password" id="cpanel-pin-input" autocomplete="current-password" placeholder="Ingresá tu clave de acceso" required
                     class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-white text-center text-lg tracking-widest focus:ring-2 focus:ring-sky-400 outline-none">
-                <p id="cpanel-pin-error" class="hidden text-xs text-rose-400 font-semibold text-center">PIN incorrecto. Probá nuevamente.</p>
+                <p id="cpanel-pin-error" class="hidden text-xs text-rose-400 font-semibold text-center">Clave incorrecta. Probá nuevamente.</p>
                 <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-600 hover:opacity-95 text-white font-bold text-sm shadow-lg transition-all">
                     Entrar al Editor
                 </button>
@@ -850,6 +852,13 @@
                             <input type="text" id="cp-footer-extra" placeholder="Ej: © 2026 Proyecto P.A.I.S." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white outline-none focus:ring-2 focus:ring-purple-500">
                         </div>
                     </div>
+                    <label class="flex items-center gap-3 p-3.5 rounded-2xl bg-slate-800/70 border border-slate-700 cursor-pointer">
+                        <input type="checkbox" id="cp-footer-wa-notify" class="w-4 h-4 accent-emerald-500 rounded">
+                        <div>
+                            <span class="block text-xs sm:text-sm font-bold text-white">Notificar por WhatsApp al publicar en el Buzón de Ideas</span>
+                            <span class="block text-[11px] text-slate-400">Al publicarse una nueva idea en el muro, abre WhatsApp con el resumen listo para enviar al número registrado arriba.</span>
+                        </div>
+                    </label>
                     <div class="flex justify-end pt-2">
                         <button type="button" id="cp-save-footer" class="px-6 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-600 hover:opacity-95 text-white font-bold text-sm shadow-lg">
                             💾 Guardar Pie de Página
@@ -863,12 +872,15 @@
                     <div class="p-4 rounded-2xl bg-slate-800/80 border border-slate-700 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div>
-                                <h4 class="text-sm font-extrabold text-white">🗄️ Estado de la Base de Datos</h4>
+                                <h4 class="text-sm font-extrabold text-white">🗄️ Estado de la Base de Datos (Firebase)</h4>
                                 <p id="cp-db-status-detail" class="text-xs text-slate-400 mt-0.5">Verificando conexión con la nube...</p>
                             </div>
                             <button type="button" id="cp-force-sync-btn" class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs transition-colors">
                                 🔄 Sincronizar todo ahora
                             </button>
+                        </div>
+                        <div id="cp-firebase-help" class="hidden p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 leading-relaxed">
+                            <strong>¿Subiste la página a tu propio hosting?</strong> Para ver los cambios online en todos los celulares, pegá tus credenciales gratuitas de Firebase en la constante <code class="px-1.5 py-0.5 rounded bg-slate-950 text-sky-300">EXTERNAL_FIREBASE_CONFIG</code> dentro de <code class="px-1.5 py-0.5 rounded bg-slate-950 text-sky-300">index.html</code> y activá <em>Firestore</em> + <em>Authentication (Anónimo)</em> en Firebase Console.
                         </div>
                         <div class="grid grid-cols-3 gap-2 text-center pt-1">
                             <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-700/80">
@@ -1002,21 +1014,45 @@
         document.addEventListener('DOMContentLoaded', () => {
             try {
                 // ---------------------------------------------------------
-                // 1. UTILIDADES GENERALES (TOAST, ESCAPE HTML E IMÁGENES)
+                // 0. CONFIGURACIÓN DE FIREBASE (web-pais)
+                // ---------------------------------------------------------
+                const EXTERNAL_FIREBASE_CONFIG = {
+                    apiKey: "AIzaSyCSZ2PfJiEsrVGHwFzutH7-XVReQ43Vcgk",
+                    authDomain: "web-pais.firebaseapp.com",
+                    projectId: "web-pais",
+                    storageBucket: "web-pais.firebasestorage.app",
+                    messagingSenderId: "679870559582",
+                    appId: "1:679870559582:web:f17ed96959102531f30bcf"
+                };
+
+                const LOCAL_STORAGE_KEY = 'pais_arroyo_seco_v3';
+
+                // ---------------------------------------------------------
+                // 1. UTILIDADES GENERALES (TOAST, ESCAPE HTML, HASH E IMÁGENES)
                 // ---------------------------------------------------------
                 const toastEl = document.getElementById('toast');
                 const cloudStatusBadge = document.getElementById('cloud-status-badge');
                 const dbStatusDetail = document.getElementById('cp-db-status-detail');
+                const firebaseHelpBox = document.getElementById('cp-firebase-help');
                 let toastTimer = null;
 
-                function showToast(message) {
+                function showToast(msg) {
                     if (!toastEl) return;
-                    toastEl.textContent = message;
+                    toastEl.textContent = msg;
                     toastEl.classList.remove('hidden');
                     clearTimeout(toastTimer);
-                    toastTimer = setTimeout(() => {
-                        toastEl.classList.add('hidden');
-                    }, 3200);
+                    toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 3200);
+                }
+
+                /**
+                 * Genera un hash SHA-256 para validar la clave del cPanel sin exponerla en texto plano.
+                 */
+                async function hashPin(value) {
+                    const data = new TextEncoder().encode(String(value || ''));
+                    const digest = await crypto.subtle.digest('SHA-256', data);
+                    return Array.from(new Uint8Array(digest))
+                        .map(b => b.toString(16).padStart(2, '0'))
+                        .join('');
                 }
 
                 function escapeHtml(str) {
@@ -1026,6 +1062,63 @@
                         .replace(/>/g, '&gt;')
                         .replace(/"/g, '&quot;')
                         .replace(/'/g, '&#39;');
+                }
+
+                /**
+                 * Comprime y redimensiona imágenes subidas desde el celular o PC para guardarlas ágilmente en Firestore.
+                 */
+                function compressImageFile(file, maxDim = 1000, quality = 0.78, keepPng = false) {
+                    return new Promise((resolve, reject) => {
+                        const reader = new FileReader();
+                        reader.onerror = () => reject(new Error('No se pudo leer el archivo.'));
+                        reader.onload = (ev) => {
+                            const img = new Image();
+                            img.onerror = () => reject(new Error('Imagen inválida.'));
+                            img.onload = () => {
+                                let w = img.width;
+                                let h = img.height;
+                                if (w > maxDim || h > maxDim) {
+                                    if (w > h) {
+                                        h = Math.round((h * maxDim) / w);
+                                        w = maxDim;
+                                    } else {
+                                        w = Math.round((w * maxDim) / h);
+                                        h = maxDim;
+                                    }
+                                }
+                                const canvas = document.createElement('canvas');
+                                canvas.width = w;
+                                canvas.height = h;
+                                const ctx = canvas.getContext('2d');
+                                ctx.drawImage(img, 0, 0, w, h);
+                                const mime = keepPng && file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+                                resolve(canvas.toDataURL(mime, quality));
+                            };
+                            img.src = ev.target.result;
+                        };
+                        reader.readAsDataURL(file);
+                    });
+                }
+
+                /**
+                 * Genera el Favicon SVG por defecto con el emblema P.A.I.S.
+                 */
+                function buildDefaultFaviconSvg() {
+                    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+                        <circle cx="32" cy="32" r="30" fill="#ffffff" stroke="#5b21b6" stroke-width="4"/>
+                        <text x="32" y="34" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="18" fill="#7e22ce">PAIS</text>
+                        <rect x="14" y="40" width="36" height="3.5" rx="1.5" fill="#38bdf8"/>
+                        <rect x="14" y="43.5" width="36" height="3.5" fill="#ffffff"/>
+                        <rect x="14" y="47" width="36" height="3.5" rx="1.5" fill="#38bdf8"/>
+                    </svg>`;
+                    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+                }
+
+                /**
+                 * Limpia un número de WhatsApp dejando solo dígitos.
+                 */
+                function cleanWhatsappNumber(raw) {
+                    return String(raw || '').replace(/\D/g, '');
                 }
 
                 function setCloudStatus(connected, label, detail) {
@@ -1038,55 +1131,18 @@
                     if (dbStatusDetail && detail) {
                         dbStatusDetail.textContent = detail;
                     }
+                    if (firebaseHelpBox) {
+                        firebaseHelpBox.classList.toggle('hidden', connected);
+                    }
                 }
-
-                /**
-                 * Comprime imágenes subidas para mantener rendimiento y respetar límites de almacenamiento.
-                 */
-                function compressImageFile(file, maxWidth = 1000, quality = 0.78, keepPng = false) {
-                    return new Promise((resolve, reject) => {
-                        const reader = new FileReader();
-                        reader.onerror = () => reject(new Error('No se pudo leer el archivo.'));
-                        reader.onload = (ev) => {
-                            const img = new Image();
-                            img.onerror = () => reject(new Error('Archivo de imagen inválido.'));
-                            img.onload = () => {
-                                const canvas = document.createElement('canvas');
-                                let w = img.width;
-                                let h = img.height;
-                                if (w > maxWidth) {
-                                    h = Math.round((h * maxWidth) / w);
-                                    w = maxWidth;
-                                }
-                                canvas.width = w;
-                                canvas.height = h;
-                                const ctx = canvas.getContext('2d');
-                                ctx.drawImage(img, 0, 0, w, h);
-                                const mime = keepPng ? 'image/png' : 'image/jpeg';
-                                resolve(canvas.toDataURL(mime, keepPng ? undefined : quality));
-                            };
-                            img.src = ev.target.result;
-                        };
-                        reader.readAsDataURL(file);
-                    });
-                }
-
-                // Favicon SVG por defecto con emblema P.A.I.S.
-                const DEFAULT_FAVICON_SVG = 'data:image/svg+xml,' + encodeURIComponent(
-                    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-                        <circle cx="32" cy="32" r="30" fill="#ffffff" stroke="#5b21b6" stroke-width="4"/>
-                        <text x="32" y="34" text-anchor="middle" font-family="Georgia,serif" font-weight="800" font-size="18" fill="#7e22ce">PAIS</text>
-                        <rect x="14" y="40" width="36" height="3" rx="1.5" fill="#38bdf8"/>
-                        <rect x="14" y="43" width="36" height="3" fill="#ffffff"/>
-                        <rect x="14" y="46" width="36" height="3" rx="1.5" fill="#38bdf8"/>
-                    </svg>`
-                );
 
                 // ---------------------------------------------------------
                 // 2. DATOS INICIALES POR DEFECTO Y ESTADO GLOBAL
                 // ---------------------------------------------------------
+                const DEFAULT_PIN_HASH = '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4';
+
                 const DEFAULT_CONFIG = {
-                    pin: '1234',
+                    pinHash: DEFAULT_PIN_HASH,
                     navTitle: 'P.A.I.S.',
                     navSub: 'Arroyo Seco, Santa Fe',
                     heroBadge: 'Arroyo Seco, Santa Fe • Espacio Vecinal Abierto',
@@ -1100,13 +1156,23 @@
                     aboutTitle: 'Construyendo comunidad desde Arroyo Seco',
                     aboutSub: 'Creemos en el trabajo colectivo, la escucha activa y los pequeños pasos que generan grandes cambios en nuestros barrios.',
                     pillars: [
-                        { title: 'Identidad Local', desc: 'Valoramos nuestra historia, nuestra gente y la cultura de Arroyo Seco, promoviendo espacios de encuentro y pertenencia.' },
-                        { title: 'Solidaridad Activa', desc: 'Impulsamos talleres gratuitos, acciones solidarias y redes de apoyo pensadas junto a las familias de la ciudad.' },
-                        { title: 'Puertas Abiertas', desc: 'No importa si tenés mucho o poco tiempo: siempre hay lugar para sumar una idea, una mano o las ganas de participar.' }
+                        {
+                            title: 'Identidad Local',
+                            desc: 'Valoramos nuestra historia, nuestra gente y la cultura de Arroyo Seco, promoviendo espacios de encuentro y pertenencia.'
+                        },
+                        {
+                            title: 'Solidaridad Activa',
+                            desc: 'Impulsamos talleres gratuitos, acciones solidarias y redes de apoyo pensadas junto a las familias de la ciudad.'
+                        },
+                        {
+                            title: 'Puertas Abiertas',
+                            desc: 'No importa si tenés mucho o poco tiempo: siempre hay lugar para sumar una idea, una mano o las ganas de participar.'
+                        }
                     ],
                     footerTitle: 'P.A.I.S. — Proyecto Arroyo Identidad y Solidaridad',
                     footerSub: 'Arroyo Seco, Provincia de Santa Fe, Argentina.',
                     footerWa: '',
+                    footerWaNotify: true,
                     footerExtra: ''
                 };
 
@@ -1125,8 +1191,8 @@
                         meta: 'Martes 1 de Diciembre • 14:00 a 16:00 hs',
                         icon: '🎄',
                         gradient: 'from-rose-600 to-amber-500',
-                        short: 'Ciclo "Avanzando Despacito": encuentro abierto para aprender a armar piezas navideñas simples.',
-                        full: 'Un espacio creativo, gratuito y abierto a toda la comunidad de Arroyo Seco. La idea es compartir una tarde entre vecinos armando adornos navideños simples en porcelana fría, sin necesidad de experiencia previa.',
+                        short: 'Ciclo "Avanzando Despacito": una tarde creativa para armar piezas navideñas simples en comunidad.',
+                        full: 'Encuentro gratuito y abierto a toda la comunidad de Arroyo Seco para aprender a modelar adornos navideños en porcelana fría, compartir mates y pasar una tarde creativa.',
                         image: ''
                     },
                     {
@@ -1137,32 +1203,20 @@
                         meta: 'Reuniones periódicas • Arroyo Seco',
                         icon: '🧉',
                         gradient: 'from-indigo-600 to-sky-500',
-                        short: 'Nos juntamos mate de por medio para planificar proyectos, talleres y propuestas barriales.',
-                        full: 'Nuestras mesas de trabajo son el corazón de P.A.I.S. Vecinos y vecinas nos reunimos para escuchar inquietudes, organizar talleres gratuitos y proyectar acciones concretas para nuestra ciudad.',
+                        short: 'Espacios abiertos para planificar iniciativas barriales, escuchar propuestas y organizar próximos talleres.',
+                        full: 'Nos reunimos entre vecinos y vecinas de distintos barrios para debatir ideas, coordinar actividades solidarias y dar forma a proyectos construidos desde abajo.',
                         image: ''
                     },
                     {
-                        id: 'act-buzon',
-                        title: 'Urna Vecinal y Escucha Activa',
+                        id: 'act-urna',
+                        title: 'Urna Vecinal y Buzón de Ideas',
                         category: 'participacion',
                         tag: 'Participación',
-                        meta: 'Plazas y barrios de Arroyo Seco',
+                        meta: 'Recorridas barriales • Abierto',
                         icon: '🗳️',
                         gradient: 'from-purple-700 to-fuchsia-600',
-                        short: 'Salimos a los espacios públicos con nuestra urna para recolectar ideas y propuestas de cada barrio.',
-                        full: 'Acercamos nuestro buzón de ideas a distintos puntos de Arroyo Seco para que cada vecino pueda expresar qué talleres, mejoras o acciones solidarias le gustaría impulsar.',
-                        image: ''
-                    },
-                    {
-                        id: 'act-solidaria',
-                        title: 'Acciones y Campañas Solidarias',
-                        category: 'participacion',
-                        tag: 'Solidaridad',
-                        meta: 'Durante todo el año • Red Vecinal',
-                        icon: '💙',
-                        gradient: 'from-fuchsia-600 to-pink-500',
-                        short: 'Iniciativas de apoyo mutuo y acompañamiento junto a familias e instituciones locales.',
-                        full: 'Coordinamos campañas solidarias y actividades comunitarias construidas desde el compromiso y la empatía entre vecinos y vecinas de Arroyo Seco.',
+                        short: 'Salimos a escuchar qué necesita cada barrio y recolectamos propuestas concretas de los vecinos.',
+                        full: 'Llevamos nuestra urna participativa a plazas y encuentros para que cada vecino pueda dejar por escrito sus inquietudes, ideas de talleres y propuestas para mejorar Arroyo Seco.',
                         image: ''
                     }
                 ];
@@ -1170,26 +1224,26 @@
                 const DEFAULT_PORTFOLIO = [
                     {
                         id: 'pho-1',
-                        title: 'Taller de Porcelana Fría',
-                        category: 'Talleres',
-                        caption: 'Tarde creativa y gratuita compartiendo manualidades navideñas en Arroyo Seco.',
-                        image: 'https://placehold.co/800x600/5b21b6/ffffff?text=Taller+Gratuito+P.A.I.S.',
+                        title: 'Mesas de Trabajo en Arroyo Seco',
+                        category: 'Encuentros',
+                        caption: 'Vecinos y vecinas compartiendo ideas y organizando actividades.',
+                        image: 'https://placehold.co/800x600/4c1d95/ffffff?text=Encuentros+P.A.I.S.',
                         createdAt: 1700000001
                     },
                     {
                         id: 'pho-2',
-                        title: 'Mesa de Trabajo Vecinal',
-                        category: 'Encuentros',
-                        caption: 'Planificando nuevas propuestas e iniciativas junto a vecinos y vecinas.',
-                        image: 'https://placehold.co/800x600/0284c7/ffffff?text=Encuentros+Vecinales',
+                        title: 'Taller Gratuito de Porcelana Fría',
+                        category: 'Talleres',
+                        caption: 'Ciclo Avanzando Despacito con piezas navideñas hechas a mano.',
+                        image: 'https://placehold.co/800x600/a21caf/ffffff?text=Talleres+Gratuitos',
                         createdAt: 1700000002
                     },
                     {
                         id: 'pho-3',
-                        title: 'Buzón de Ideas en la Plaza',
+                        title: 'Buzón de Ideas en la Comunidad',
                         category: 'Comunidad',
-                        caption: 'Escuchando propuestas e inquietudes en los distintos barrios de la ciudad.',
-                        image: 'https://placehold.co/800x600/c026d3/ffffff?text=Buzon+de+Ideas+Arroyo+Seco',
+                        caption: 'Escuchando propuestas directamente en los barrios de Arroyo Seco.',
+                        image: 'https://placehold.co/800x600/0284c7/ffffff?text=Comunidad+Arroyo+Seco',
                         createdAt: 1700000003
                     }
                 ];
@@ -1213,8 +1267,6 @@
                     }
                 ];
 
-                const LOCAL_STORAGE_KEY = 'pais_arroyo_seco_db_v3';
-
                 let siteConfig = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
                 let siteMedia = JSON.parse(JSON.stringify(DEFAULT_MEDIA));
                 let activities = JSON.parse(JSON.stringify(DEFAULT_ACTIVITIES));
@@ -1226,23 +1278,23 @@
                 let currentLightboxIndex = 0;
                 let filteredPortfolioCache = [];
 
-                // Estado de conexión con Firestore
+                // Estado de conexión y autenticación con Firebase Firestore
                 let db = null;
+                let currentUser = null;
                 let cloudReady = false;
                 let appId = typeof __app_id !== 'undefined' ? __app_id : 'proyecto-pais-arroyo-seco';
 
                 function saveLocalSnapshot() {
                     try {
-                        const payload = {
+                        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify({
                             config: siteConfig,
                             media: siteMedia,
                             activities,
                             portfolio: portfolioPhotos,
                             ideas
-                        };
-                        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(payload));
+                        }));
                     } catch (e) {
-                        console.warn('No se pudo guardar copia local (cuota excedida o modo privado):', e);
+                        console.warn('No se pudo guardar copia local:', e);
                     }
                 }
 
@@ -1261,241 +1313,11 @@
                     }
                 }
 
-                // Cargar respaldo local inmediatamente para mostrar datos sin parpadeo
                 loadLocalSnapshot();
 
-                // Helpers de rutas Firestore
-                const getPublicDoc = (colName, docId) => doc(db, 'artifacts', appId, 'public', 'data', colName, docId);
-                const getPublicCol = (colName) => collection(db, 'artifacts', appId, 'public', 'data', colName);
-
-                function updateDbCountersUI() {
-                    const cAct = document.getElementById('cp-db-count-act');
-                    const cPho = document.getElementById('cp-db-count-pho');
-                    const cIde = document.getElementById('cp-db-count-ide');
-                    if (cAct) cAct.textContent = String(activities.length);
-                    if (cPho) cPho.textContent = String(portfolioPhotos.length);
-                    if (cIde) cIde.textContent = String(ideas.length);
-                }
-
-                // Funciones de persistencia (Nube + LocalStorage)
-                async function persistConfig() {
-                    saveLocalSnapshot();
-                    if (!cloudReady || !db) return;
-                    await setDoc(getPublicDoc('pais_settings', 'main'), siteConfig, { merge: true });
-                }
-
-                async function persistMediaKey(key, value) {
-                    siteMedia[key] = value || '';
-                    saveLocalSnapshot();
-                    if (!cloudReady || !db) return;
-                    await setDoc(getPublicDoc('pais_media', key), { data: siteMedia[key], updatedAt: Date.now() });
-                }
-
-                async function persistActivity(item) {
-                    saveLocalSnapshot();
-                    if (!cloudReady || !db) return;
-                    await setDoc(getPublicDoc('pais_activities', item.id), item);
-                }
-
-                async function removeActivityFromDb(id) {
-                    saveLocalSnapshot();
-                    if (!cloudReady || !db) return;
-                    await deleteDoc(getPublicDoc('pais_activities', id));
-                }
-
-                async function persistPhoto(photo) {
-                    saveLocalSnapshot();
-                    if (!cloudReady || !db) return;
-                    await setDoc(getPublicDoc('pais_portfolio', photo.id), photo);
-                }
-
-                async function removePhotoFromDb(id) {
-                    saveLocalSnapshot();
-                    if (!cloudReady || !db) return;
-                    await deleteDoc(getPublicDoc('pais_portfolio', id));
-                }
-
-                async function persistIdea(idea) {
-                    saveLocalSnapshot();
-                    if (!cloudReady || !db) return;
-                    await setDoc(getPublicDoc('pais_ideas', idea.id), idea);
-                }
-
-                async function removeIdeaFromDb(id) {
-                    saveLocalSnapshot();
-                    if (!cloudReady || !db) return;
-                    await deleteDoc(getPublicDoc('pais_ideas', id));
-                }
-
-                async function syncAllToCloud() {
-                    saveLocalSnapshot();
-                    if (!cloudReady || !db) {
-                        showToast('Guardado en almacenamiento local del navegador.');
-                        return false;
-                    }
-                    try {
-                        await setDoc(getPublicDoc('pais_settings', 'main'), siteConfig);
-                        await Promise.all([
-                            setDoc(getPublicDoc('pais_media', 'heroBg'), { data: siteMedia.heroBg || '', updatedAt: Date.now() }),
-                            setDoc(getPublicDoc('pais_media', 'logoImg'), { data: siteMedia.logoImg || '', updatedAt: Date.now() }),
-                            setDoc(getPublicDoc('pais_media', 'faviconImg'), { data: siteMedia.faviconImg || '', updatedAt: Date.now() }),
-                            ...activities.map(a => setDoc(getPublicDoc('pais_activities', a.id), a)),
-                            ...portfolioPhotos.map(p => setDoc(getPublicDoc('pais_portfolio', p.id), p)),
-                            ...ideas.map(i => setDoc(getPublicDoc('pais_ideas', i.id), i))
-                        ]);
-                        showToast('Todo sincronizado con la base de datos en la nube.');
-                        return true;
-                    } catch (err) {
-                        console.error('Error sincronizando todo:', err);
-                        showToast('Error al sincronizar con la nube.');
-                        return false;
-                    }
-                }
-
-                /**
-                 * Inicializa Firebase Firestore si el entorno provee __firebase_config.
-                 */
-                async function initCloudSync() {
-                    try {
-                        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-                            setCloudStatus(false, 'Modo Local', 'Guardado automático en este navegador (sin configuración de nube).');
-                            return false;
-                        }
-                        const firebaseConfig = typeof __firebase_config === 'string'
-                            ? JSON.parse(__firebase_config)
-                            : __firebase_config;
-
-                        const app = initializeApp(firebaseConfig);
-                        const auth = getAuth(app);
-                        db = getFirestore(app);
-
-                        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                            try {
-                                await signInWithCustomToken(auth, __initial_auth_token);
-                            } catch {
-                                await signInAnonymously(auth);
-                            }
-                        } else {
-                            await signInAnonymously(auth);
-                        }
-
-                        cloudReady = true;
-                        setCloudStatus(true, 'Nube activa', 'Conectado en tiempo real con la base de datos en la nube.');
-
-                        // Sembrar configuración inicial si es la primera vez
-                        const settingsRef = getPublicDoc('pais_settings', 'main');
-                        const settingsSnap = await getDoc(settingsRef);
-                        if (!settingsSnap.exists()) {
-                            await syncAllToCloud();
-                        }
-
-                        // Listeners en tiempo real
-                        onSnapshot(settingsRef, (snap) => {
-                            if (snap.exists()) {
-                                siteConfig = { ...DEFAULT_CONFIG, ...snap.data() };
-                                applyConfigToDOM();
-                                saveLocalSnapshot();
-                            }
-                        });
-
-                        ['heroBg', 'logoImg', 'faviconImg'].forEach((key) => {
-                            onSnapshot(getPublicDoc('pais_media', key), (snap) => {
-                                if (snap.exists()) {
-                                    siteMedia[key] = snap.data().data || '';
-                                    applyMediaToDOM();
-                                    saveLocalSnapshot();
-                                }
-                            });
-                        });
-
-                        onSnapshot(getPublicCol('pais_activities'), (snap) => {
-                            if (!snap.empty) {
-                                activities = snap.docs.map(d => d.data());
-                                renderActivities();
-                                renderAdminProjects();
-                                updateDbCountersUI();
-                                saveLocalSnapshot();
-                            }
-                        });
-
-                        onSnapshot(getPublicCol('pais_portfolio'), (snap) => {
-                            if (!snap.empty) {
-                                portfolioPhotos = snap.docs
-                                    .map(d => d.data())
-                                    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-                                renderPortfolio();
-                                renderAdminPortfolio();
-                                updateDbCountersUI();
-                                saveLocalSnapshot();
-                            }
-                        });
-
-                        onSnapshot(getPublicCol('pais_ideas'), (snap) => {
-                            ideas = snap.docs
-                                .map(d => d.data())
-                                .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-                            renderIdeas();
-                            renderAdminIdeas();
-                            updateDbCountersUI();
-                            saveLocalSnapshot();
-                        });
-
-                        return true;
-                    } catch (err) {
-                        console.error('Error iniciando sincronización en la nube:', err);
-                        setCloudStatus(false, 'Modo Local', 'No se pudo conectar a la nube; usando guardado local.');
-                        return false;
-                    }
-                }
-
                 // ---------------------------------------------------------
-                // 3. APLICAR CONFIGURACIÓN E IMÁGENES AL DOM (EN VIVO)
+                // 3. APLICAR CONFIGURACIÓN Y MEDIOS AL DOM
                 // ---------------------------------------------------------
-                function applyFavicon() {
-                    const href = siteMedia.faviconImg || DEFAULT_FAVICON_SVG;
-                    const fav = document.getElementById('site-favicon');
-                    const apple = document.getElementById('site-apple-icon');
-                    if (fav) {
-                        fav.type = siteMedia.faviconImg ? 'image/png' : 'image/svg+xml';
-                        fav.href = href;
-                    }
-                    if (apple) apple.href = href;
-                }
-
-                function applyMediaToDOM() {
-                    // Fondo de portada
-                    const heroBgLayer = document.getElementById('hero-bg-image-layer');
-                    if (heroBgLayer) {
-                        if (siteMedia.heroBg) {
-                            heroBgLayer.style.backgroundImage = `url('${siteMedia.heroBg}')`;
-                            heroBgLayer.classList.remove('hidden');
-                        } else {
-                            heroBgLayer.style.backgroundImage = '';
-                            heroBgLayer.classList.add('hidden');
-                        }
-                    }
-
-                    // Logo en Navbar y Hero
-                    const navImg = document.getElementById('nav-logo-img');
-                    const navDef = document.getElementById('nav-logo-default');
-                    const heroImg = document.getElementById('hero-logo-img');
-                    const heroDef = document.getElementById('hero-logo-default');
-
-                    if (siteMedia.logoImg) {
-                        if (navImg) { navImg.src = siteMedia.logoImg; navImg.classList.remove('hidden'); }
-                        if (navDef) navDef.classList.add('hidden');
-                        if (heroImg) { heroImg.src = siteMedia.logoImg; heroImg.classList.remove('hidden'); }
-                        if (heroDef) heroDef.classList.add('hidden');
-                    } else {
-                        if (navImg) navImg.classList.add('hidden');
-                        if (navDef) navDef.classList.remove('hidden');
-                        if (heroImg) heroImg.classList.add('hidden');
-                        if (heroDef) heroDef.classList.remove('hidden');
-                    }
-
-                    applyFavicon();
-                }
-
                 function applyConfigToDOM() {
                     const setText = (id, val) => {
                         const el = document.getElementById(id);
@@ -1531,26 +1353,270 @@
                     setText('footer-subtitle', siteConfig.footerSub);
                     setText('footer-extra', siteConfig.footerExtra);
 
-                    // WhatsApp en pie de página y botón flotante
-                    const cleanWa = String(siteConfig.footerWa || '').replace(/\D/g, '');
+                    // Actualizar enlaces de WhatsApp (pie de página + botón flotante)
+                    const cleanWa = cleanWhatsappNumber(siteConfig.footerWa);
                     const footerWa = document.getElementById('footer-wa-link');
-                    const floatWa = document.getElementById('floating-wa-btn');
+                    const floatingWa = document.getElementById('floating-wa-btn');
 
                     if (cleanWa) {
-                        const waHref = `https://wa.me/${cleanWa}?text=${encodeURIComponent('¡Hola Proyecto P.A.I.S.! Me gustaría comunicarme con ustedes.')}`;
-                        if (footerWa) { footerWa.href = waHref; footerWa.classList.remove('hidden'); }
-                        if (floatWa) {
-                            floatWa.href = waHref;
-                            floatWa.setAttribute('target', '_blank');
-                            floatWa.title = 'Escribinos por WhatsApp';
+                        const waUrl = `https://wa.me/${cleanWa}?text=${encodeURIComponent('¡Hola Proyecto P.A.I.S.! Te escribo desde la página web.')}`;
+                        if (footerWa) {
+                            footerWa.href = waUrl;
+                            footerWa.classList.remove('hidden');
+                        }
+                        if (floatingWa) {
+                            floatingWa.href = waUrl;
+                            floatingWa.setAttribute('target', '_blank');
                         }
                     } else {
                         if (footerWa) footerWa.classList.add('hidden');
-                        if (floatWa) {
-                            floatWa.href = '#sumate';
-                            floatWa.removeAttribute('target');
-                            floatWa.title = 'Sumate a P.A.I.S.';
+                        if (floatingWa) {
+                            floatingWa.href = '#sumate';
+                            floatingWa.removeAttribute('target');
                         }
+                    }
+                }
+
+                function applyMediaToDOM() {
+                    // Fondo de portada
+                    const heroBgLayer = document.getElementById('hero-bg-image-layer');
+                    if (heroBgLayer) {
+                        if (siteMedia.heroBg) {
+                            heroBgLayer.style.backgroundImage = `url('${siteMedia.heroBg}')`;
+                            heroBgLayer.classList.remove('hidden');
+                        } else {
+                            heroBgLayer.style.backgroundImage = '';
+                            heroBgLayer.classList.add('hidden');
+                        }
+                    }
+
+                    // Logo en barra y tarjeta hero
+                    const hasLogo = Boolean(siteMedia.logoImg);
+                    const navImg = document.getElementById('nav-logo-img');
+                    const navDef = document.getElementById('nav-logo-default');
+                    const heroImg = document.getElementById('hero-logo-img');
+                    const heroDef = document.getElementById('hero-logo-default');
+
+                    if (navImg && navDef) {
+                        navImg.src = siteMedia.logoImg || '';
+                        navImg.classList.toggle('hidden', !hasLogo);
+                        navDef.classList.toggle('hidden', hasLogo);
+                    }
+                    if (heroImg && heroDef) {
+                        heroImg.src = siteMedia.logoImg || '';
+                        heroImg.classList.toggle('hidden', !hasLogo);
+                        heroDef.classList.toggle('hidden', hasLogo);
+                    }
+
+                    // Favicon en pestaña del navegador
+                    const favHref = siteMedia.faviconImg || buildDefaultFaviconSvg();
+                    const favLink = document.getElementById('site-favicon');
+                    const appleLink = document.getElementById('site-apple-icon');
+                    if (favLink) {
+                        favLink.type = siteMedia.faviconImg ? 'image/png' : 'image/svg+xml';
+                        favLink.href = favHref;
+                    }
+                    if (appleLink) appleLink.href = favHref;
+                }
+
+                // ---------------------------------------------------------
+                // 3.5. CONEXIÓN Y PERSISTENCIA EN FIREBASE FIRESTORE
+                // ---------------------------------------------------------
+                const getPublicDoc = (colName, docId) => doc(db, 'artifacts', appId, 'public', 'data', colName, docId);
+                const getPublicCol = (colName) => collection(db, 'artifacts', appId, 'public', 'data', colName);
+
+                function updateDbCountersUI() {
+                    const cAct = document.getElementById('cp-db-count-act');
+                    const cPho = document.getElementById('cp-db-count-pho');
+                    const cIde = document.getElementById('cp-db-count-ide');
+                    if (cAct) cAct.textContent = String(activities.length);
+                    if (cPho) cPho.textContent = String(portfolioPhotos.length);
+                    if (cIde) cIde.textContent = String(ideas.length);
+                }
+
+                async function persistConfig() {
+                    saveLocalSnapshot();
+                    if (!cloudReady || !db || !currentUser) return;
+                    await setDoc(getPublicDoc('pais_settings', 'main'), siteConfig, { merge: true });
+                }
+
+                async function persistMediaKey(key, value) {
+                    siteMedia[key] = value || '';
+                    saveLocalSnapshot();
+                    if (!cloudReady || !db || !currentUser) return;
+                    await setDoc(getPublicDoc('pais_media', key), { data: siteMedia[key], updatedAt: Date.now() });
+                }
+
+                async function persistActivity(item) {
+                    saveLocalSnapshot();
+                    if (!cloudReady || !db || !currentUser) return;
+                    await setDoc(getPublicDoc('pais_activities', item.id), item);
+                }
+
+                async function removeActivityFromDb(id) {
+                    saveLocalSnapshot();
+                    if (!cloudReady || !db || !currentUser) return;
+                    await deleteDoc(getPublicDoc('pais_activities', id));
+                }
+
+                async function persistPhoto(photo) {
+                    saveLocalSnapshot();
+                    if (!cloudReady || !db || !currentUser) return;
+                    await setDoc(getPublicDoc('pais_portfolio', photo.id), photo);
+                }
+
+                async function removePhotoFromDb(id) {
+                    saveLocalSnapshot();
+                    if (!cloudReady || !db || !currentUser) return;
+                    await deleteDoc(getPublicDoc('pais_portfolio', id));
+                }
+
+                async function persistIdea(idea) {
+                    saveLocalSnapshot();
+                    if (!cloudReady || !db || !currentUser) return;
+                    await setDoc(getPublicDoc('pais_ideas', idea.id), idea);
+                }
+
+                async function removeIdeaFromDb(id) {
+                    saveLocalSnapshot();
+                    if (!cloudReady || !db || !currentUser) return;
+                    await deleteDoc(getPublicDoc('pais_ideas', id));
+                }
+
+                async function syncAllToCloud() {
+                    saveLocalSnapshot();
+                    if (!cloudReady || !db || !currentUser) {
+                        showToast('Guardado en modo local (verificá conexión con Firebase).');
+                        return false;
+                    }
+                    try {
+                        await setDoc(getPublicDoc('pais_settings', 'main'), siteConfig);
+                        await Promise.all([
+                            setDoc(getPublicDoc('pais_media', 'heroBg'), { data: siteMedia.heroBg || '', updatedAt: Date.now() }),
+                            setDoc(getPublicDoc('pais_media', 'logoImg'), { data: siteMedia.logoImg || '', updatedAt: Date.now() }),
+                            setDoc(getPublicDoc('pais_media', 'faviconImg'), { data: siteMedia.faviconImg || '', updatedAt: Date.now() }),
+                            ...activities.map(a => setDoc(getPublicDoc('pais_activities', a.id), a)),
+                            ...portfolioPhotos.map(p => setDoc(getPublicDoc('pais_portfolio', p.id), p)),
+                            ...ideas.map(i => setDoc(getPublicDoc('pais_ideas', i.id), i))
+                        ]);
+                        showToast('Todo sincronizado en tiempo real con Firebase.');
+                        return true;
+                    } catch (err) {
+                        console.error('Error sincronizando todo:', err);
+                        showToast('Error al sincronizar con la nube.');
+                        return false;
+                    }
+                }
+
+                function resolveFirebaseConfig() {
+                    if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                        return typeof __firebase_config === 'string'
+                            ? JSON.parse(__firebase_config)
+                            : __firebase_config;
+                    }
+                    if (EXTERNAL_FIREBASE_CONFIG && EXTERNAL_FIREBASE_CONFIG.apiKey && EXTERNAL_FIREBASE_CONFIG.projectId) {
+                        return EXTERNAL_FIREBASE_CONFIG;
+                    }
+                    return null;
+                }
+
+                async function initCloudSync() {
+                    try {
+                        const firebaseConfig = resolveFirebaseConfig();
+                        if (!firebaseConfig) {
+                            setCloudStatus(false, 'Modo Local', 'Configurá EXTERNAL_FIREBASE_CONFIG para sincronizar online.');
+                            return false;
+                        }
+
+                        const app = initializeApp(firebaseConfig);
+                        const auth = getAuth(app);
+                        db = getFirestore(app);
+
+                        let cred;
+                        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                            try {
+                                cred = await signInWithCustomToken(auth, __initial_auth_token);
+                            } catch {
+                                cred = await signInAnonymously(auth);
+                            }
+                        } else {
+                            cred = await signInAnonymously(auth);
+                        }
+
+                        currentUser = cred?.user || auth.currentUser;
+                        if (!currentUser) {
+                            setCloudStatus(false, 'Sin sesión', 'No se pudo autenticar con Firebase.');
+                            return false;
+                        }
+
+                        cloudReady = true;
+                        setCloudStatus(true, 'Nube activa', `Conectado en tiempo real con Firebase (${firebaseConfig.projectId}).`);
+
+                        const settingsRef = getPublicDoc('pais_settings', 'main');
+                        const settingsSnap = await getDoc(settingsRef);
+                        if (!settingsSnap.exists()) {
+                            await syncAllToCloud();
+                        }
+
+                        const onSnapError = (label) => (err) => {
+                            console.error(`Error en sincronización (${label}):`, err);
+                        };
+
+                        onSnapshot(settingsRef, (snap) => {
+                            if (snap.exists()) {
+                                siteConfig = { ...DEFAULT_CONFIG, ...snap.data() };
+                                applyConfigToDOM();
+                                saveLocalSnapshot();
+                            }
+                        }, onSnapError('settings'));
+
+                        ['heroBg', 'logoImg', 'faviconImg'].forEach((key) => {
+                            onSnapshot(getPublicDoc('pais_media', key), (snap) => {
+                                if (snap.exists()) {
+                                    siteMedia[key] = snap.data().data || '';
+                                    applyMediaToDOM();
+                                    saveLocalSnapshot();
+                                }
+                            }, onSnapError(`media:${key}`));
+                        });
+
+                        onSnapshot(getPublicCol('pais_activities'), (snap) => {
+                            if (!snap.empty) {
+                                activities = snap.docs.map(d => d.data());
+                                renderActivities();
+                                renderAdminProjects();
+                                updateDbCountersUI();
+                                saveLocalSnapshot();
+                            }
+                        }, onSnapError('activities'));
+
+                        onSnapshot(getPublicCol('pais_portfolio'), (snap) => {
+                            if (!snap.empty) {
+                                portfolioPhotos = snap.docs
+                                    .map(d => d.data())
+                                    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                                renderPortfolio();
+                                renderAdminPortfolio();
+                                updateDbCountersUI();
+                                saveLocalSnapshot();
+                            }
+                        }, onSnapError('portfolio'));
+
+                        onSnapshot(getPublicCol('pais_ideas'), (snap) => {
+                            ideas = snap.docs
+                                .map(d => d.data())
+                                .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                            renderIdeas();
+                            renderAdminIdeas();
+                            updateDbCountersUI();
+                            saveLocalSnapshot();
+                        }, onSnapError('ideas'));
+
+                        return true;
+                    } catch (err) {
+                        console.error('Error iniciando sincronización en la nube:', err);
+                        setCloudStatus(false, 'Error de conexión', 'Revisá las reglas de Firestore y el inicio de sesión anónimo en Firebase.');
+                        return false;
                     }
                 }
 
@@ -1633,9 +1699,7 @@
                     list.forEach((item) => {
                         const card = document.createElement('article');
                         card.className = 'bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all flex flex-col cursor-pointer';
-                        const headerStyle = item.image
-                            ? `style="background-image:url('${item.image}')"`
-                            : '';
+                        const headerStyle = item.image ? `style="background-image:url('${item.image}')"` : '';
                         const headerClass = item.image
                             ? 'h-44 bg-cover bg-center relative p-5 flex items-start justify-between text-white'
                             : `h-44 bg-gradient-to-r ${item.gradient || 'from-purple-700 to-fuchsia-600'} relative p-5 flex items-start justify-between text-white`;
@@ -1746,11 +1810,17 @@
                 });
 
                 // ---------------------------------------------------------
-                // 7. BUZÓN DE IDEAS INTERACTIVO
+                // 7. BUZÓN DE IDEAS + NOTIFICACIÓN AUTOMÁTICA POR WHATSAPP
                 // ---------------------------------------------------------
                 const ideasListEl = document.getElementById('ideas-list');
                 const ideasCountEl = document.getElementById('ideas-count');
                 const ideaForm = document.getElementById('idea-form');
+                const ideaWaNotice = document.getElementById('idea-wa-notice');
+                const ideaWaLink = document.getElementById('idea-wa-link');
+
+                document.getElementById('close-idea-wa-notice')?.addEventListener('click', () => {
+                    ideaWaNotice?.classList.add('hidden');
+                });
 
                 function renderIdeas() {
                     if (!ideasListEl) return;
@@ -1811,8 +1881,30 @@
                     renderAdminIdeas();
                     updateDbCountersUI();
                     ideaForm.reset();
+
+                    // Notificar por WhatsApp al número configurado en el cPanel
+                    const ownerWa = cleanWhatsappNumber(siteConfig.footerWa);
+                    if (ownerWa && siteConfig.footerWaNotify !== false) {
+                        const waMessage =
+                            `💡 *Nueva idea en el Muro de P.A.I.S.*\n` +
+                            `👤 *Vecino/a:* ${author}\n` +
+                            `🏷️ *Tema:* ${category}\n` +
+                            `📝 *Propuesta:* "${text}"\n\n` +
+                            `📍 Enviado desde el Buzón Vecinal Digital.`;
+                        const waUrl = `https://wa.me/${ownerWa}?text=${encodeURIComponent(waMessage)}`;
+
+                        if (ideaWaLink) ideaWaLink.href = waUrl;
+                        if (ideaWaNotice) ideaWaNotice.classList.remove('hidden');
+
+                        // Abrir WhatsApp directamente dentro del evento del usuario
+                        window.open(waUrl, '_blank', 'noopener,noreferrer');
+                        showToast('¡Idea publicada! Abriendo notificación por WhatsApp...');
+                    } else {
+                        if (ideaWaNotice) ideaWaNotice.classList.add('hidden');
+                        showToast('¡Tu idea fue publicada en el muro!');
+                    }
+
                     await persistIdea(newIdea);
-                    showToast('¡Tu idea fue publicada en el muro!');
                 });
 
                 // ---------------------------------------------------------
@@ -1876,6 +1968,25 @@
                     pinModal.classList.remove('flex');
                 }
 
+                function openCpanel() {
+                    populateCpanelFields();
+                    cpanelModal.classList.remove('hidden');
+                    cpanelModal.classList.add('flex');
+                }
+
+                function closeCpanel() {
+                    cpanelModal.classList.add('hidden');
+                    cpanelModal.classList.remove('flex');
+                }
+
+                document.getElementById('open-cpanel-footer')?.addEventListener('click', openPinModal);
+                document.getElementById('close-pin-modal')?.addEventListener('click', closePinModal);
+                document.getElementById('close-cpanel-btn')?.addEventListener('click', closeCpanel);
+
+                pinModal?.addEventListener('click', (e) => {
+                    if (e.target === pinModal) closePinModal();
+                });
+
                 function populateCpanelFields() {
                     document.getElementById('cp-nav-title').value = siteConfig.navTitle || '';
                     document.getElementById('cp-nav-sub').value = siteConfig.navSub || '';
@@ -1918,11 +2029,13 @@
                         if (d) d.value = p.desc || '';
                     });
 
-                    // Footer
+                    // Footer y WhatsApp
                     document.getElementById('cp-footer-title').value = siteConfig.footerTitle || '';
                     document.getElementById('cp-footer-sub').value = siteConfig.footerSub || '';
                     document.getElementById('cp-footer-wa').value = siteConfig.footerWa || '';
                     document.getElementById('cp-footer-extra').value = siteConfig.footerExtra || '';
+                    const waNotifyCb = document.getElementById('cp-footer-wa-notify');
+                    if (waNotifyCb) waNotifyCb.checked = siteConfig.footerWaNotify !== false;
 
                     renderAdminProjects();
                     renderAdminPortfolio();
@@ -1930,24 +2043,21 @@
                     updateDbCountersUI();
                 }
 
-                function openCpanel() {
-                    populateCpanelFields();
-                    cpanelModal.classList.remove('hidden');
-                    cpanelModal.classList.add('flex');
-                }
-
-                function closeCpanel() {
-                    cpanelModal.classList.add('hidden');
-                    cpanelModal.classList.remove('flex');
-                }
-
-                document.getElementById('open-cpanel-footer')?.addEventListener('click', openPinModal);
-                document.getElementById('close-pin-modal')?.addEventListener('click', closePinModal);
-                document.getElementById('close-cpanel-btn')?.addEventListener('click', closeCpanel);
-
-                pinForm?.addEventListener('submit', (e) => {
+                pinForm?.addEventListener('submit', async (e) => {
                     e.preventDefault();
-                    if (pinInput.value.trim() === String(siteConfig.pin || '1234')) {
+                    const entered = pinInput.value.trim();
+                    if (!entered) return;
+
+                    let isValid = false;
+                    if (siteConfig.pinHash) {
+                        const enteredHash = await hashPin(entered);
+                        isValid = enteredHash === siteConfig.pinHash;
+                    }
+                    if (!isValid && siteConfig.pin) {
+                        isValid = entered === String(siteConfig.pin);
+                    }
+
+                    if (isValid) {
                         closePinModal();
                         openCpanel();
                     } else {
@@ -1971,7 +2081,7 @@
                     });
                 });
 
-                // --- TAB PORTADA: Guardar textos y subir imágenes ---
+                // --- TAB PORTADA ---
                 document.getElementById('cp-save-portada')?.addEventListener('click', async () => {
                     siteConfig.navTitle = document.getElementById('cp-nav-title').value.trim();
                     siteConfig.navSub = document.getElementById('cp-nav-sub').value.trim();
@@ -2062,7 +2172,7 @@
                     showToast('Favicon restaurado.');
                 });
 
-                // --- TAB PROYECTOS: CRUD completo con imagen ---
+                // --- TAB PROYECTOS ---
                 let tempProjectImage = '';
                 const projImgPreview = document.getElementById('cp-proj-image-preview');
                 const projRemoveImgBtn = document.getElementById('cp-proj-remove-image');
@@ -2193,7 +2303,7 @@
                     });
                 }
 
-                // --- TAB PORTAFOLIO: Subida múltiple desde archivo ---
+                // --- TAB PORTAFOLIO ---
                 let pendingPortfolioImages = [];
                 const photoFileInput = document.getElementById('cp-photo-file-input');
                 const photoPreviews = document.getElementById('cp-photo-previews');
@@ -2298,15 +2408,16 @@
                     showToast('Sección "Quiénes Somos" guardada.');
                 });
 
-                // --- TAB PIE DE PÁGINA ---
+                // --- TAB PIE DE PÁGINA Y WHATSAPP ---
                 document.getElementById('cp-save-footer')?.addEventListener('click', async () => {
                     siteConfig.footerTitle = document.getElementById('cp-footer-title').value.trim();
                     siteConfig.footerSub = document.getElementById('cp-footer-sub').value.trim();
                     siteConfig.footerWa = document.getElementById('cp-footer-wa').value.trim();
                     siteConfig.footerExtra = document.getElementById('cp-footer-extra').value.trim();
+                    siteConfig.footerWaNotify = Boolean(document.getElementById('cp-footer-wa-notify')?.checked);
                     applyConfigToDOM();
                     await persistConfig();
-                    showToast('Pie de página y WhatsApp actualizados.');
+                    showToast('Pie de página y notificaciones de WhatsApp actualizados.');
                 });
 
                 // --- TAB SISTEMA: Moderación, PIN, Backup y Reset ---
@@ -2345,13 +2456,14 @@
                 document.getElementById('cp-save-pin-btn')?.addEventListener('click', async () => {
                     const newPin = document.getElementById('cp-new-pin').value.trim();
                     if (newPin.length < 4) {
-                        showToast('El PIN debe tener al menos 4 caracteres.');
+                        showToast('La clave debe tener al menos 4 caracteres.');
                         return;
                     }
-                    siteConfig.pin = newPin;
+                    siteConfig.pinHash = await hashPin(newPin);
+                    delete siteConfig.pin;
                     document.getElementById('cp-new-pin').value = '';
                     await persistConfig();
-                    showToast('PIN actualizado correctamente.');
+                    showToast('Clave de acceso actualizada de forma segura.');
                 });
 
                 document.getElementById('cp-export-json')?.addEventListener('click', () => {
@@ -2408,7 +2520,6 @@
                     activities = JSON.parse(JSON.stringify(DEFAULT_ACTIVITIES));
                     portfolioPhotos = JSON.parse(JSON.stringify(DEFAULT_PORTFOLIO));
                     ideas = JSON.parse(JSON.stringify(DEFAULT_IDEAS));
-                    localStorage.removeItem(LOCAL_STORAGE_KEY);
                     resetConfirmBox.classList.add('hidden');
                     applyConfigToDOM();
                     applyMediaToDOM();
@@ -2426,6 +2537,7 @@
                         closeActivityModal();
                         closeLightbox();
                         closePinModal();
+                        closeCpanel();
                     }
                 });
 
